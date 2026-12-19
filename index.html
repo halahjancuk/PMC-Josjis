@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Alat Pencatat Lembur</title>
-  <meta name="description" content="Alat pencatat lembur BUMC cabang PMC Josjis">
+  <title>Catat Lembur</title>
+  <meta name="description" content="Aplikasi pencatat lembur kerja offline">
   <meta name="theme-color" content="#0d0d0d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Alat Pencatat Lembur">
+  <meta name="apple-mobile-web-app-title" content="Catat Lembur">
 
   <!-- Inline Web App Manifest -->
   <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Catat%20Lembur%22%2C%22short_name%22%3A%22Catat%20Lembur%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0d%22%2C%22theme_color%22%3A%22%230070d2%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%230d0d0d%27%2F%253E%253Ccircle%2520cx%3D%2796%27%2520cy%3D%2796%27%2520r%3D%2760%27%2520fill%3D%27none%27%2520stroke%3D%27%230070d2%27%2520stroke-width%3D%2712%27%2F%253E%253Cpath%2520d%3D%27M96%2058v40l26%2018%27%2520fill%3D%27none%27%2520stroke%3D%27%23FFFFFF%27%2520stroke-width%3D%2712%27%2520stroke-linecap%3D%27round%27%2520stroke-linejoin%3D%27round%27%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
@@ -113,7 +113,7 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-base font-bold tracking-tight text-white leading-none">Alat Pencatat Lembur</h1>
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Catat Lembur</h1>
           <p class="text-[11px] text-neutral-400 mt-0.5">Pencatat Jam &amp; Upah Lembur</p>
         </div>
       </div>
@@ -365,7 +365,6 @@
         <div class="rounded-2xl bg-surface border border-white/5 p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-white/5 pb-3">
             <h2 class="text-sm font-bold text-white">Gaji &amp; Payroll</h2>
-            <span class="text-[10px] text-gold bg-gold-soft px-2 py-0.5 rounded-full">PP No. 35/2021</span>
           </div>
 
           <div>
@@ -530,7 +529,7 @@
           <input type="text" id="manualNote" placeholder="Keterangan lembur..." class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
         </div>
 
-        <!-- Optional Photo Inputs (Kamera & Galeri) for Manual Entry / Edit -->
+        <!-- Optional Photo Inputs (Kamera & Galeri - Atas Bawah) for Manual Entry / Edit -->
         <div class="pt-1 space-y-2">
           <label class="block text-xs text-neutral-400">Foto Bukti (Opsional)</label>
           <div class="grid grid-cols-2 gap-2.5">
@@ -539,16 +538,16 @@
               <p class="text-[10px] font-semibold text-neutral-400 text-center uppercase tracking-wider">Foto Tap In</p>
               <input type="file" id="manualPhotoInCamera" accept="image/*" capture="environment" class="hidden">
               <input type="file" id="manualPhotoInGallery" accept="image/*" class="hidden">
-              <div id="manualPhotoInEmpty" class="grid grid-cols-2 gap-1.5">
-                <label for="manualPhotoInCamera" class="py-1.5 px-1.5 rounded-lg bg-surface border border-gold/40 hover:bg-gold/20 text-[10px] font-semibold text-gold flex items-center justify-center gap-1 cursor-pointer transition-colors">
-                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <div id="manualPhotoInEmpty" class="flex flex-col gap-1.5">
+                <label for="manualPhotoInCamera" class="w-full py-2 px-2 rounded-lg bg-surface border border-gold/40 hover:bg-gold/20 text-[10px] font-semibold text-gold flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                     <circle cx="12" cy="13" r="3"></circle>
                   </svg>
                   <span>Kamera</span>
                 </label>
-                <label for="manualPhotoInGallery" class="py-1.5 px-1.5 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-neutral-200 flex items-center justify-center gap-1 cursor-pointer transition-colors">
-                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <label for="manualPhotoInGallery" class="w-full py-2 px-2 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                   </svg>
                   <span>Galeri</span>
@@ -559,9 +558,8 @@
                   <img id="manualPhotoInImg" src="" alt="Foto In" class="w-14 h-14 rounded-lg object-cover border border-white/10 cursor-pointer">
                   <button type="button" id="removeManualPhotoInBtn" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-500" title="Hapus foto">&times;</button>
                 </div>
-                <div class="flex items-center gap-2 text-[10px] font-semibold">
+                <div class="flex flex-col items-center gap-1 text-[10px] font-semibold w-full">
                   <label for="manualPhotoInCamera" class="text-gold hover:text-gold-light cursor-pointer">Kamera</label>
-                  <span class="text-neutral-500">|</span>
                   <label for="manualPhotoInGallery" class="text-neutral-300 hover:text-white cursor-pointer">Galeri</label>
                 </div>
               </div>
@@ -572,16 +570,16 @@
               <p class="text-[10px] font-semibold text-neutral-400 text-center uppercase tracking-wider">Foto Tap Out</p>
               <input type="file" id="manualPhotoOutCamera" accept="image/*" capture="environment" class="hidden">
               <input type="file" id="manualPhotoOutGallery" accept="image/*" class="hidden">
-              <div id="manualPhotoOutEmpty" class="grid grid-cols-2 gap-1.5">
-                <label for="manualPhotoOutCamera" class="py-1.5 px-1.5 rounded-lg bg-surface border border-gold/40 hover:bg-gold/20 text-[10px] font-semibold text-gold flex items-center justify-center gap-1 cursor-pointer transition-colors">
-                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <div id="manualPhotoOutEmpty" class="flex flex-col gap-1.5">
+                <label for="manualPhotoOutCamera" class="w-full py-2 px-2 rounded-lg bg-surface border border-gold/40 hover:bg-gold/20 text-[10px] font-semibold text-gold flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                     <circle cx="12" cy="13" r="3"></circle>
                   </svg>
                   <span>Kamera</span>
                 </label>
-                <label for="manualPhotoOutGallery" class="py-1.5 px-1.5 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-neutral-200 flex items-center justify-center gap-1 cursor-pointer transition-colors">
-                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <label for="manualPhotoOutGallery" class="w-full py-2 px-2 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                   </svg>
                   <span>Galeri</span>
@@ -592,9 +590,8 @@
                   <img id="manualPhotoOutImg" src="" alt="Foto Out" class="w-14 h-14 rounded-lg object-cover border border-white/10 cursor-pointer">
                   <button type="button" id="removeManualPhotoOutBtn" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-500" title="Hapus foto">&times;</button>
                 </div>
-                <div class="flex items-center gap-2 text-[10px] font-semibold">
+                <div class="flex flex-col items-center gap-1 text-[10px] font-semibold w-full">
                   <label for="manualPhotoOutCamera" class="text-gold hover:text-gold-light cursor-pointer">Kamera</label>
-                  <span class="text-neutral-500">|</span>
                   <label for="manualPhotoOutGallery" class="text-neutral-300 hover:text-white cursor-pointer">Galeri</label>
                 </div>
               </div>
@@ -831,7 +828,7 @@
       }
 
       // =======================================================================
-      // 3. OVERTIME CALCULATION (PP No. 35/2021 + Floor 1 Hour + Friday 17:30)
+      // 3. OVERTIME CALCULATION (Floor 1 Hour + Friday 17:30)
       // =======================================================================
       function calculateOvertimeMinutes(tapInIso, tapOutIso, shift, isHoliday, opts) {
         const inDate = new Date(tapInIso);
