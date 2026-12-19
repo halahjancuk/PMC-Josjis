@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Catat Lembur</title>
+  <meta name="description" content="Aplikasi pencatat lembur kerja offline sesuai PP No. 35/2021">
+  <meta name="theme-color" content="#0d0d0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Catat Lembur">
+
+  <!-- Inline Web App Manifest -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Catat%20Lembur%22%2C%22short_name%22%3A%22Catat%20Lembur%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0d%22%2C%22theme_color%22%3A%22%230070d2%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%230d0d0d%27%2F%253E%253Ccircle%2520cx%3D%2796%27%2520cy%3D%2796%27%2520r%3D%2760%27%2520fill%3D%27none%27%2520stroke%3D%27%230070d2%27%2520stroke-width%3D%2712%27%2F%253E%253Cpath%2520d%3D%27M96%2058v40l26%2018%27%2520fill%3D%27none%27%2520stroke%3D%27%23FFFFFF%27%2520stroke-width%3D%2712%27%2520stroke-linecap%3D%27round%27%2520stroke-linejoin%3D%27round%27%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0d0d0d',
+            surface: '#1a1a1a',
+            card: '#222222',
+            gold: {
+              DEFAULT: '#0070d2',
+              light: '#38bdf8',
+              dark: '#004a8f',
+              soft: 'rgba(0, 112, 210, 0.16)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0d0d0d;
+      color: #f5f5f5;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #0d0d0d; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 9999px; }
+
+    .gold-glow { box-shadow: 0 0 28px rgba(0, 112, 210, 0.30); }
+    .danger-glow { box-shadow: 0 0 28px rgba(239, 68, 68, 0.22); }
+
+    .tab-pane { display: none; animation: fadeIn 0.2s ease-out; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+    /* Light Mode Overrides */
+    html.light body,
+    html.light .bg-obsidian,
+    html.light .bg-obsidian\/95 { background-color: #f1f5f9 !important; }
+    html.light .bg-surface { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
+    html.light .bg-card { background-color: #f8fafc !important; border-color: #cbd5e1 !important; }
+    html.light .text-white { color: #0f172a !important; }
+    html.light .text-neutral-200,
+    html.light .text-neutral-300 { color: #334155 !important; }
+    html.light .text-neutral-400 { color: #475569 !important; }
+    html.light .text-neutral-500 { color: #64748b !important; }
+    html.light .border-white\/5,
+    html.light .border-white\/10 { border-color: #e2e8f0 !important; }
+    html.light .cutoff-solid-card { background-color: #0070d2 !important; border-color: #004a8f !important; }
+    html.light .cutoff-solid-card .text-white,
+    html.light .cutoff-solid-card .text-gold,
+    html.light .cutoff-solid-card .text-gold-light,
+    html.light .cutoff-solid-card .text-neutral-200,
+    html.light .cutoff-solid-card .text-neutral-400 { color: #ffffff !important; }
+    html.light .cutoff-solid-card .bg-white\/5 { background-color: rgba(255,255,255,0.18) !important; border-color: rgba(255,255,255,0.25) !important; }
+    html.light .cutoff-solid-card .border-white\/10 { border-color: rgba(255,255,255,0.25) !important; }
+    html.light #tapActionBtn.bg-gold,
+    html.light #photoMenuBtn.bg-gold,
+    html.light button.bg-gold { color: #ffffff !important; }
+    html.light #photoPreviewModal .text-white { color: #ffffff !important; }
+    html.light #tapActionBtn.bg-red-600,
+    html.light #photoMenuBtn.bg-red-600 { color: #ffffff !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center selection:bg-gold selection:text-white">
+
+  <!-- Main Mobile Container -->
+  <div class="w-full max-w-md min-h-screen flex flex-col bg-obsidian relative pb-24">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-white/5 px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gold-soft border border-gold/30 flex items-center justify-center">
+          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white leading-none">Catat Lembur</h1>
+          <p class="text-[11px] text-neutral-400 mt-0.5">Pencatat Jam &amp; Upah Lembur</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Theme Toggle Button -->
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-xl bg-surface border border-white/10 text-neutral-300 hover:text-gold transition-colors" aria-label="Ganti Tema">
+          <svg id="themeIconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+        </button>
+        <!-- Editable ID Karyawan Badge -->
+        <button id="employeeIdBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold hover:bg-gold-dark flex items-center gap-1.5 border border-gold-dark transition-colors active:scale-95" title="Klik untuk isi/ubah ID Karyawan">
+          <svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+          </svg>
+          <span id="headerEmployeeId" class="text-[11px] font-bold tracking-wide text-white leading-none max-w-[96px] truncate">ID Karyawan</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <section id="tab-home" class="tab-pane active space-y-4">
+
+        <!-- Active Gaji Pokok Card -->
+        <div class="rounded-2xl bg-surface border border-white/5 px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <span class="block text-[10px] font-medium uppercase tracking-wider text-neutral-400">Gaji Pokok</span>
+            <p id="homeBaseSalary" class="text-lg font-extrabold tracking-tight text-white mt-0.5">Rp 0</p>
+          </div>
+        </div>
+
+        <!-- Active Cut-Off Summary Card -->
+        <div class="cutoff-solid-card rounded-2xl bg-[#0b2239] border border-gold/40 p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Periode Cut-Off (Pembukuan)</span>
+            <span id="homePeriodLabel" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 text-gold border border-white/10">-</span>
+          </div>
+          <p class="text-xs text-neutral-400 mb-0.5">Estimasi Upah Lembur</p>
+          <p id="homeTotalPay" class="text-3xl font-extrabold tracking-tight text-white">Rp 0</p>
+          <div class="flex items-center justify-between mt-4 pt-3 border-t border-white/10">
+            <div>
+              <p class="text-[11px] text-neutral-400">Total Jam Lembur</p>
+              <p id="homeTotalHours" class="text-sm font-semibold text-gold mt-0.5">0 jam 0 mnt</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-neutral-400">Total Hari</p>
+              <p id="homeTotalSessions" class="text-sm font-semibold text-white mt-0.5">0 hari</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-3 pt-3 border-t border-white/10">
+            <span class="text-[11px] text-neutral-400">Total Pendapatan</span>
+            <strong id="homeGrandTotal" class="text-sm font-bold text-gold-light">Rp 0</strong>
+          </div>
+        </div>
+
+        <!-- Live Clock Card -->
+        <div class="rounded-2xl bg-surface border border-white/5 px-5 py-4 text-center">
+          <p id="liveDate" class="text-xs text-neutral-400 font-medium">Memuat tanggal...</p>
+          <p id="liveClock" class="text-4xl font-extrabold tracking-tight text-white mt-1 tabular-nums">00:00:00</p>
+        </div>
+
+        <!-- Shift Selection & Disposable Custom Shift Card -->
+        <div class="rounded-2xl bg-surface border border-white/5 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="activeShiftSelect" class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Pilih Shift</label>
+            <button id="toggleCustomShiftBtn" type="button" class="text-[11px] font-semibold text-gold hover:text-gold-light transition-colors">
+              + Custom Shift
+            </button>
+          </div>
+          <select id="activeShiftSelect" class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3.5 py-3 focus:outline-none focus:border-gold transition-colors"></select>
+
+          <!-- Active Disposable Custom Shift Badge -->
+          <div id="activeDisposableCard" class="hidden rounded-xl bg-gold-soft border border-gold/40 p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="disposableShiftTitle" class="text-xs font-bold text-gold">Custom Shift</span>
+                <span id="disposableShiftOvernightTag" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-gold/20 text-gold font-semibold">Lintas Hari</span>
+              </div>
+              <p id="disposableShiftTime" class="text-[11px] text-neutral-300 mt-0.5">00:00 – 00:00</p>
+            </div>
+            <button id="clearDisposableShiftBtn" type="button" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-card border border-white/10 text-neutral-200 hover:text-red-400 transition-colors shrink-0">
+              Hapus Custom
+            </button>
+          </div>
+
+          <!-- Inline Disposable Custom Shift Form -->
+          <form id="homeCustomShiftForm" class="hidden pt-2 border-t border-white/5 space-y-2.5">
+            <input type="text" id="homeCustomShiftName" placeholder="Nama Shift (opsional)" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="homeCustomShiftStart" class="block text-[11px] text-neutral-400 mb-1">Jam Masuk</label>
+                <input type="time" id="homeCustomShiftStart" required class="w-full bg-card border border-white/10 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-gold">
+              </div>
+              <div>
+                <label for="homeCustomShiftEnd" class="block text-[11px] text-neutral-400 mb-1">Jam Pulang</label>
+                <input type="time" id="homeCustomShiftEnd" required class="w-full bg-card border border-white/10 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-gold">
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer select-none">
+              <input type="checkbox" id="homeCustomShiftOvernight" class="w-4 h-4 rounded accent-gold">
+              <span>Lintas Hari (melewati pukul 00:00)</span>
+            </label>
+            <div class="flex gap-2 pt-1">
+              <button type="button" id="cancelCustomShiftBtn" class="flex-1 py-2 rounded-xl bg-card border border-white/10 text-xs text-neutral-300 font-medium">Batal</button>
+              <button type="submit" class="flex-1 py-2 rounded-xl bg-gold text-white text-xs font-bold hover:bg-gold-light">Terapkan</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Active Session Info Box (Shown while clocked in) -->
+        <div id="activeSessionInfo" class="hidden rounded-2xl bg-card border border-gold/40 p-4 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-gold font-semibold">Sedang Bekerja</p>
+            <p class="text-xs text-neutral-300 mt-0.5">Tap In: <strong id="activeTapInTime" class="text-white">--:--</strong></p>
+            <p id="activeShiftTag" class="text-[11px] text-neutral-400 mt-0.5">-</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-[11px] text-neutral-400">Durasi</p>
+            <p id="runningDuration" class="text-xl font-extrabold text-gold tabular-nums">00:00:00</p>
+          </div>
+        </div>
+
+        <!-- Holiday Toggle & Note -->
+        <div class="rounded-2xl bg-surface border border-white/5 p-4 space-y-3">
+          <label class="flex items-center justify-between cursor-pointer select-none">
+            <div>
+              <span class="block text-xs font-semibold text-white">Hari Libur / Akhir Pekan</span>
+            </div>
+            <div class="relative inline-flex items-center">
+              <input type="checkbox" id="isHolidayToggle" class="sr-only peer">
+              <div class="w-10 h-5 bg-neutral-700 rounded-full peer peer-checked:bg-gold transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </div>
+          </label>
+          <input type="text" id="sessionNote" placeholder="Catatan sesi (opsional)..." class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+
+        <!-- Tap In / Tap Out Row with Compact Camera Button -->
+        <div class="relative space-y-2.5">
+          <!-- Hidden File Inputs for Camera & Gallery -->
+          <input type="file" id="cameraPhotoInput" accept="image/*" capture="environment" class="hidden">
+          <input type="file" id="galleryPhotoInput" accept="image/*" class="hidden">
+
+          <!-- Popover Menu for Camera Icon -->
+          <div id="photoSourcePopover" class="hidden absolute right-0 bottom-full mb-2 w-56 rounded-2xl bg-surface border border-white/15 shadow-2xl p-1.5 z-30">
+            <label for="cameraPhotoInput" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-card cursor-pointer transition-colors">
+              <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+              <span>Ambil Foto (Kamera)</span>
+            </label>
+            <label for="galleryPhotoInput" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-card cursor-pointer transition-colors">
+              <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+              <span>Pilih dari Galeri</span>
+            </label>
+          </div>
+
+          <div class="flex items-stretch gap-2.5">
+            <button id="tapActionBtn" type="button" class="flex-1 py-4 rounded-2xl font-bold text-base tracking-wide transition-all active:scale-[0.98] bg-gold text-white hover:bg-gold-light gold-glow flex items-center justify-center gap-2">
+              <span id="tapBtnText">TAP IN</span>
+            </button>
+            <button id="photoMenuBtn" type="button" class="relative w-14 shrink-0 rounded-2xl bg-gold hover:bg-gold-light text-white gold-glow flex items-center justify-center transition-all active:scale-[0.96]" aria-label="Tap In/Out dengan Foto" title="Tap In/Out dengan Foto">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+              <span id="photoAttachedBadge" class="hidden absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-white ring-2 ring-gold"></span>
+            </button>
+          </div>
+
+          <!-- Pending Photo Preview Thumbnail -->
+          <div id="pendingPhotoPreviewWrap" class="hidden items-center gap-3 rounded-xl bg-surface border border-gold/30 p-2">
+            <div class="relative shrink-0">
+              <img id="pendingPhotoImg" src="" alt="Preview Foto" class="w-11 h-11 rounded-lg object-cover border border-white/10 cursor-pointer">
+              <button id="removePendingPhotoBtn" type="button" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-500" title="Hapus foto">&times;</button>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-semibold text-white truncate">Foto siap dilampirkan</p>
+              <p id="pendingPhotoSize" class="text-[10px] text-neutral-400">Terkompres otomatis</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: RIWAYAT ==================== -->
+      <section id="tab-riwayat" class="tab-pane space-y-4">
+
+        <!-- Cut-Off Period Navigator -->
+        <div class="rounded-2xl bg-surface border border-white/5 p-3 flex items-center justify-between gap-2">
+          <button id="prevPeriodBtn" type="button" class="p-2 rounded-xl bg-card border border-white/10 text-neutral-300 hover:text-gold transition-colors" aria-label="Periode Sebelumnya">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <div class="text-center min-w-0">
+            <p class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Periode Cut-Off</p>
+            <p id="historyPeriodLabel" class="text-xs font-bold text-white mt-0.5 truncate">-</p>
+          </div>
+          <button id="nextPeriodBtn" type="button" class="p-2 rounded-xl bg-card border border-white/10 text-neutral-300 hover:text-gold transition-colors" aria-label="Periode Berikutnya">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Period Summary & Actions -->
+        <div class="rounded-2xl bg-surface border border-white/5 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-neutral-400">Estimasi Upah Lembur</p>
+              <p id="historyTotalPay" class="text-xl font-extrabold text-gold mt-0.5">Rp 0</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-neutral-400">Total Lembur</p>
+              <p id="historyTotalHours" class="text-sm font-bold text-white mt-0.5">0 jam 0 mnt</p>
+              <p class="text-[11px] text-neutral-400 mt-0.5"><span id="historyTotalDays" class="font-semibold text-neutral-200">0</span> hari</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/5">
+            <button id="openManualModalBtn" type="button" class="py-2.5 px-3 rounded-xl bg-gold text-white text-xs font-bold hover:bg-gold-light transition-colors flex items-center justify-center gap-1.5">
+              <span>+ Input Manual</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="py-2.5 px-3 rounded-xl bg-card border border-white/10 text-neutral-200 hover:text-gold text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- History Log List -->
+        <div id="historyList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 3: PENGATURAN ==================== -->
+      <section id="tab-pengaturan" class="tab-pane space-y-4">
+
+        <!-- Salary & Payroll Settings -->
+        <div class="rounded-2xl bg-surface border border-white/5 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/5 pb-3">
+            <h2 class="text-sm font-bold text-white">Gaji &amp; Payroll</h2>
+            <span class="text-[10px] text-gold bg-gold-soft px-2 py-0.5 rounded-full">PP No. 35/2021</span>
+          </div>
+
+          <div>
+            <label for="settingEmployeeId" class="block text-xs font-medium text-neutral-400 mb-1.5">ID Karyawan (Opsional)</label>
+            <input type="text" id="settingEmployeeId" placeholder="Contoh: 67000000" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+          </div>
+
+          <div class="rounded-xl bg-card border border-white/10 p-3.5 space-y-1.5">
+            <label for="settingGajiPokok" class="block text-xs font-bold text-neutral-400 uppercase tracking-wider">Gaji Pokok (Rp)</label>
+            <input type="text" inputmode="numeric" id="settingGajiPokok" autocomplete="off" placeholder="0" class="w-full bg-surface border border-white/10 text-white placeholder-neutral-500 text-base font-bold rounded-xl px-3.5 py-3 focus:outline-none focus:border-gold transition-colors">
+          </div>
+
+          <div>
+            <label for="settingTunjangan" class="block text-xs font-medium text-neutral-400 mb-1.5">Tunjangan Tetap (Rp)</label>
+            <input type="text" inputmode="numeric" id="settingTunjangan" autocomplete="off" placeholder="0" class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+          </div>
+
+          <div>
+            <label for="settingTunjanganTidakTetap" class="block text-xs font-medium text-neutral-400 mb-1.5">Tunjangan Tidak Tetap (Rp, Opsional)</label>
+            <input type="text" inputmode="numeric" id="settingTunjanganTidakTetap" autocomplete="off" placeholder="0" class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="settingHariKerja" class="block text-xs font-medium text-neutral-400 mb-1.5">Hari Kerja Reguler</label>
+              <select id="settingHariKerja" class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
+                <option value="5">5 Hari / Minggu</option>
+                <option value="6">6 Hari / Minggu</option>
+              </select>
+            </div>
+            <div>
+              <label for="settingCutoff" class="block text-xs font-medium text-neutral-400 mb-1.5">Tanggal Cut-Off</label>
+              <input type="number" id="settingCutoff" min="1" max="28" class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-card border border-white/5 px-3.5 py-2.5 flex items-center justify-between text-xs">
+            <span class="text-neutral-400">Upah per jam:</span>
+            <strong id="hourlyRatePreview" class="text-gold">Rp 0</strong>
+          </div>
+
+          <button id="saveSettingsBtn" type="button" class="w-full py-3 rounded-xl bg-gold text-white font-bold text-sm hover:bg-gold-light transition-colors active:scale-[0.98]">
+            Simpan Pengaturan
+          </button>
+        </div>
+
+        <!-- Master Shift Management -->
+        <div class="rounded-2xl bg-surface border border-white/5 p-5 space-y-4">
+          <div class="border-b border-white/5 pb-3">
+            <h2 class="text-sm font-bold text-white">Master Shift</h2>
+            <p class="text-[11px] text-neutral-400 mt-0.5">Atur jadwal masuk &amp; pulang tiap shift.</p>
+          </div>
+
+          <div id="shiftMasterList" class="space-y-2.5"></div>
+
+          <form id="shiftForm" class="pt-3 border-t border-white/5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="shiftFormTitle" class="text-xs font-semibold text-gold uppercase tracking-wider">Tambah Shift Baru</h3>
+              <button type="button" id="cancelShiftEditBtn" class="hidden text-[11px] text-neutral-400 hover:text-white">Batal Edit</button>
+            </div>
+            <input type="hidden" id="editShiftId" value="">
+            <input type="text" id="shiftNameInput" placeholder="Nama Shift" required class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-neutral-400 mb-1">Jam Masuk</label>
+                <input type="time" id="shiftStartInput" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold">
+              </div>
+              <div>
+                <label class="block text-[11px] text-neutral-400 mb-1">Jam Pulang</label>
+                <input type="time" id="shiftEndInput" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold">
+              </div>
+            </div>
+            <label class="flex items-center gap-2.5 text-xs text-neutral-300 cursor-pointer select-none">
+              <input type="checkbox" id="shiftOvernightInput" class="w-4 h-4 rounded accent-gold bg-card border-white/20">
+              <span>Lintas Hari (pulang melewati pukul 00:00)</span>
+            </label>
+            <button type="submit" id="shiftSubmitBtn" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs border border-white/10 transition-colors">
+              + Tambah Shift
+            </button>
+          </form>
+        </div>
+
+        <!-- Theme & Reset Data -->
+        <div class="rounded-2xl bg-surface border border-white/5 p-5 space-y-3">
+          <h2 class="text-sm font-bold text-white border-b border-white/5 pb-3">Tampilan &amp; Data</h2>
+          <button id="settingsThemeToggleBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-card border border-white/10 text-xs font-semibold text-neutral-200 hover:text-gold flex items-center justify-between transition-colors">
+            <span>Mode Tampilan</span>
+            <span id="settingsThemeLabel" class="text-gold font-bold">Dark Mode</span>
+          </button>
+          <button id="resetDataBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-red-600/15 border border-red-500/30 text-xs font-semibold text-red-400 hover:bg-red-600 hover:text-white transition-colors">
+            Reset Semua Data
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-obsidian/95 backdrop-blur-lg border-t border-white/10 px-4 pt-2 pb-3 pb-safe z-40">
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gold transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+          </svg>
+          <span class="text-[11px] font-medium">Home</span>
+        </button>
+
+        <button type="button" data-tab="riwayat" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neutral-400 hover:text-neutral-200 transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+          </svg>
+          <span class="text-[11px] font-medium">Riwayat</span>
+        </button>
+
+        <button type="button" data-tab="pengaturan" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-neutral-400 hover:text-neutral-200 transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span class="text-[11px] font-medium">Pengaturan</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL INPUT MANUAL / EDIT RIWAYAT ==================== -->
+  <div id="manualModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-white/5 pb-3">
+        <h3 id="manualModalTitle" class="text-base font-bold text-white">Input Lembur Manual</h3>
+        <button id="closeManualModalBtn" type="button" class="text-neutral-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="manualEntryForm" class="space-y-3">
+        <input type="hidden" id="editLogId" value="">
+        <div>
+          <label class="block text-xs text-neutral-400 mb-1">Tanggal Kerja</label>
+          <input type="date" id="manualDate" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div>
+          <label class="block text-xs text-neutral-400 mb-1">Shift</label>
+          <select id="manualShift" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-neutral-400 mb-1">Jam Tap In</label>
+            <input type="time" id="manualTapIn" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
+          </div>
+          <div>
+            <label class="block text-xs text-neutral-400 mb-1">Jam Tap Out</label>
+            <input type="time" id="manualTapOut" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
+          </div>
+        </div>
+        <label class="flex items-center gap-2.5 text-xs text-neutral-300 cursor-pointer py-1">
+          <input type="checkbox" id="manualIsHoliday" class="w-4 h-4 rounded accent-gold">
+          <span>Hari Libur / Akhir Pekan</span>
+        </label>
+        <div>
+          <label class="block text-xs text-neutral-400 mb-1">Catatan (Opsional)</label>
+          <input type="text" id="manualNote" placeholder="Keterangan lembur..." class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+
+        <!-- Optional Photo Inputs (Kamera & Galeri) for Manual Entry / Edit -->
+        <div class="pt-1 space-y-2">
+          <label class="block text-xs text-neutral-400">Foto Bukti (Opsional)</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Manual Tap In Photo -->
+            <div class="rounded-xl bg-card border border-white/10 p-2 space-y-1.5">
+              <p class="text-[10px] font-semibold text-neutral-400 text-center uppercase tracking-wider">Foto Tap In</p>
+              <input type="file" id="manualPhotoInCamera" accept="image/*" capture="environment" class="hidden">
+              <input type="file" id="manualPhotoInGallery" accept="image/*" class="hidden">
+              <div id="manualPhotoInEmpty" class="grid grid-cols-2 gap-1.5">
+                <label for="manualPhotoInCamera" class="py-1.5 px-1.5 rounded-lg bg-surface border border-gold/40 hover:bg-gold/20 text-[10px] font-semibold text-gold flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                    <circle cx="12" cy="13" r="3"></circle>
+                  </svg>
+                  <span>Kamera</span>
+                </label>
+                <label for="manualPhotoInGallery" class="py-1.5 px-1.5 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-neutral-200 flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                  <span>Galeri</span>
+                </label>
+              </div>
+              <div id="manualPhotoInPreviewWrap" class="hidden flex-col items-center gap-1.5">
+                <div class="relative">
+                  <img id="manualPhotoInImg" src="" alt="Foto In" class="w-14 h-14 rounded-lg object-cover border border-white/10 cursor-pointer">
+                  <button type="button" id="removeManualPhotoInBtn" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-500" title="Hapus foto">&times;</button>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-semibold">
+                  <label for="manualPhotoInCamera" class="text-gold hover:text-gold-light cursor-pointer">Kamera</label>
+                  <span class="text-neutral-500">|</span>
+                  <label for="manualPhotoInGallery" class="text-neutral-300 hover:text-white cursor-pointer">Galeri</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Manual Tap Out Photo -->
+            <div class="rounded-xl bg-card border border-white/10 p-2 space-y-1.5">
+              <p class="text-[10px] font-semibold text-neutral-400 text-center uppercase tracking-wider">Foto Tap Out</p>
+              <input type="file" id="manualPhotoOutCamera" accept="image/*" capture="environment" class="hidden">
+              <input type="file" id="manualPhotoOutGallery" accept="image/*" class="hidden">
+              <div id="manualPhotoOutEmpty" class="grid grid-cols-2 gap-1.5">
+                <label for="manualPhotoOutCamera" class="py-1.5 px-1.5 rounded-lg bg-surface border border-gold/40 hover:bg-gold/20 text-[10px] font-semibold text-gold flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                    <circle cx="12" cy="13" r="3"></circle>
+                  </svg>
+                  <span>Kamera</span>
+                </label>
+                <label for="manualPhotoOutGallery" class="py-1.5 px-1.5 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-neutral-200 flex items-center justify-center gap-1 cursor-pointer transition-colors">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                  <span>Galeri</span>
+                </label>
+              </div>
+              <div id="manualPhotoOutPreviewWrap" class="hidden flex-col items-center gap-1.5">
+                <div class="relative">
+                  <img id="manualPhotoOutImg" src="" alt="Foto Out" class="w-14 h-14 rounded-lg object-cover border border-white/10 cursor-pointer">
+                  <button type="button" id="removeManualPhotoOutBtn" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-500" title="Hapus foto">&times;</button>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-semibold">
+                  <label for="manualPhotoOutCamera" class="text-gold hover:text-gold-light cursor-pointer">Kamera</label>
+                  <span class="text-neutral-500">|</span>
+                  <label for="manualPhotoOutGallery" class="text-neutral-300 hover:text-white cursor-pointer">Galeri</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" id="cancelManualBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ID KARYAWAN ==================== -->
+  <div id="employeeIdModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/5 pb-3">
+        <h3 class="text-base font-bold text-white">ID Karyawan</h3>
+        <button id="closeEmployeeIdModalBtn" type="button" class="text-neutral-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="employeeIdForm" class="space-y-3">
+        <div>
+          <label for="employeeIdInput" class="block text-xs text-neutral-400 mb-1">Masukkan Nomor ID Karyawan</label>
+          <input type="text" id="employeeIdInput" placeholder="Contoh: 67000000" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div class="pt-1 flex gap-2">
+          <button type="button" id="cancelEmployeeIdBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirmTitle" class="text-base font-bold text-white">Konfirmasi</h3>
+        <p id="confirmMessage" class="text-xs text-neutral-300 leading-relaxed">Apakah kamu yakin?</p>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
+        <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-500">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PREVIEW FOTO UKURAN PENUH ==================== -->
+  <div id="photoPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between">
+        <span id="photoPreviewTitle" class="text-xs font-bold text-white">Foto Bukti</span>
+        <button id="closePhotoPreviewBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center" aria-label="Tutup">&times;</button>
+      </div>
+      <img id="photoPreviewFullImg" src="" alt="Preview Foto Bukti" class="w-full max-h-[70vh] object-contain rounded-2xl border border-white/15 bg-black">
+      <div id="photoPreviewConfirmActions" class="hidden w-full flex gap-2.5 pt-1">
+        <button id="cancelPhotoConfirmBtn" type="button" class="flex-1 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/15 transition-colors">Batal</button>
+        <button id="okPhotoConfirmBtn" type="button" class="flex-1 py-3 rounded-xl bg-gold hover:bg-gold-light text-white text-xs font-bold transition-colors">Gunakan &amp; Tap In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-xl bg-surface border border-gold/40 shadow-2xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
+      <span id="toastText" class="text-xs font-semibold text-white whitespace-nowrap">-</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. SAFE STORAGE & DEFAULT STATE
+      // =======================================================================
+      const STORAGE_KEY = 'catat_lembur_pwa_v1';
+      let memoryStore = null;
+      let historyPeriodOffset = 0;
+      let pendingPhotoDataUrl = null;
+      let manualPhotoInDataUrl = null;
+      let manualPhotoOutDataUrl = null;
+      let toastTimer = null;
+      let confirmCallback = null;
+
+      function getDefaultState() {
+        return {
+          theme: 'dark',
+          employeeId: '',
+          settings: {
+            gajiPokok: 0,
+            tunjanganTetap: 0,
+            tunjanganTidakTetap: 0,
+            hariKerja: 5,
+            cutoffDate: 15
+          },
+          shifts: [
+            { id: 'shift_1', name: 'Shift 1', start: '08:00', end: '17:00', overnight: false },
+            { id: 'shift_2', name: 'Shift 2', start: '20:00', end: '05:00', overnight: true }
+          ],
+          selectedShiftId: 'shift_1',
+          disposableShift: null,
+          activeSession: null,
+          logs: []
+        };
+      }
+
+      function safeGetStorage() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (err) {
+          // Fallback to memory store
+        }
+        return memoryStore;
+      }
+
+      function safeSetStorage(data) {
+        memoryStore = data;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          return true;
+        } catch (err) {
+          showToast('Memori browser penuh. Coba hapus foto lama.');
+          return false;
+        }
+      }
+
+      function loadState() {
+        const saved = safeGetStorage();
+        const def = getDefaultState();
+        if (!saved || typeof saved !== 'object') return def;
+        return {
+          theme: saved.theme || def.theme,
+          employeeId: typeof saved.employeeId === 'string' ? saved.employeeId : '',
+          settings: Object.assign({}, def.settings, saved.settings || {}),
+          shifts: Array.isArray(saved.shifts) && saved.shifts.length ? saved.shifts : def.shifts,
+          selectedShiftId: saved.selectedShiftId || (saved.shifts && saved.shifts[0] ? saved.shifts[0].id : 'shift_1'),
+          disposableShift: saved.disposableShift || null,
+          activeSession: saved.activeSession || null,
+          logs: Array.isArray(saved.logs) ? saved.logs : []
+        };
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        return safeSetStorage(state);
+      }
+
+      // =======================================================================
+      // 2. HELPERS: FORMATTING, DATES & CUT-OFF
+      // =======================================================================
+      function formatRupiah(num) {
+        const n = Math.round(Number(num) || 0);
+        return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatThousands(num) {
+        const clean = String(num || '').replace(/[^\d]/g, '');
+        if (!clean) return '';
+        return Number(clean).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function parseCurrencyInput(val) {
+        return Number(String(val || '').replace(/[^\d]/g, '')) || 0;
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function toLocalDateStr(dateObj) {
+        return dateObj.getFullYear() + '-' + pad2(dateObj.getMonth() + 1) + '-' + pad2(dateObj.getDate());
+      }
+
+      function formatTimeHHMM(isoStr) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return '--:--';
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function formatDurationHM(totalMinutes) {
+        const m = Math.max(0, Math.round(Number(totalMinutes) || 0));
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return h + ' jam ' + rem + ' mnt';
+      }
+
+      function formatShortDateID(dateStr) {
+        const parts = String(dateStr).split('-');
+        if (parts.length !== 3) return dateStr;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+      }
+
+      function getCutoffRange(offset) {
+        const cutDay = Math.min(28, Math.max(1, Number(state.settings.cutoffDate) || 15));
+        const now = new Date();
+        let endYear = now.getFullYear();
+        let endMonth = now.getMonth();
+        if (now.getDate() > cutDay) {
+          endMonth += 1;
+        }
+        endMonth += offset;
+        const endDate = new Date(endYear, endMonth, cutDay, 23, 59, 59, 999);
+        const startDate = new Date(endDate.getFullYear(), endDate.getMonth() - 1, cutDay + 1, 0, 0, 0, 0);
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const label = startDate.getDate() + ' ' + months[startDate.getMonth()] + ' – ' + endDate.getDate() + ' ' + months[endDate.getMonth()] + ' ' + endDate.getFullYear();
+        return { startDate, endDate, label };
+      }
+
+      function getLogsInRange(range) {
+        return state.logs.filter(log => {
+          const parts = String(log.date).split('-');
+          if (parts.length !== 3) return false;
+          const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+          return d >= range.startDate && d <= range.endDate;
+        }).sort((a, b) => new Date(b.tapInIso) - new Date(a.tapInIso));
+      }
+
+      function getHourlyRate() {
+        const base = (Number(state.settings.gajiPokok) || 0) + (Number(state.settings.tunjanganTetap) || 0);
+        return base / 173;
+      }
+
+      // =======================================================================
+      // 3. OVERTIME CALCULATION (PP No. 35/2021 + Floor 1 Hour + Friday 17:30)
+      // =======================================================================
+      function calculateOvertimeMinutes(tapInIso, tapOutIso, shift, isHoliday, opts) {
+        const inDate = new Date(tapInIso);
+        const outDate = new Date(tapOutIso);
+        if (isNaN(inDate.getTime()) || isNaN(outDate.getTime()) || outDate <= inDate) return 0;
+
+        if (isHoliday) {
+          const totalDiffMin = Math.floor((outDate - inDate) / 60000);
+          return Math.floor(totalDiffMin / 60) * 60;
+        }
+
+        const startParts = String(shift.start || '08:00').split(':').map(Number);
+        const endParts = String(shift.end || '17:00').split(':').map(Number);
+        const schedStart = new Date(inDate.getFullYear(), inDate.getMonth(), inDate.getDate(), startParts[0] || 0, startParts[1] || 0, 0, 0);
+        let schedEnd = new Date(inDate.getFullYear(), inDate.getMonth(), inDate.getDate(), endParts[0] || 0, endParts[1] || 0, 0, 0);
+
+        if (shift.overnight || schedEnd <= schedStart) {
+          schedEnd.setDate(schedEnd.getDate() + 1);
+        }
+
+        // Special Friday rule: non-overnight shift ending at 17:00 -> automatic 17:30
+        if (!shift.overnight && inDate.getDay() === 5 && endParts[0] === 17 && endParts[1] === 0) {
+          schedEnd.setMinutes(30);
+        }
+
+        const earlyInEnabled = !!(opts && opts.earlyIn);
+        const lateOutEnabled = !!(opts && opts.lateOut);
+        let totalOtMinutes = 0;
+
+        if (earlyInEnabled && inDate < schedStart) {
+          const earlyMin = Math.floor((schedStart - inDate) / 60000);
+          totalOtMinutes += Math.floor(earlyMin / 60) * 60;
+        }
+
+        if (lateOutEnabled && outDate > schedEnd) {
+          const lateMin = Math.floor((outDate - schedEnd) / 60000);
+          totalOtMinutes += Math.floor(lateMin / 60) * 60;
+        }
+
+        return Math.max(0, totalOtMinutes);
+      }
+
+      function getEffectiveOvertimeMinutes(log) {
+        const base = Number(log.overtimeMinutes) || 0;
+        return log.break30 ? Math.max(0, base - 30) : base;
+      }
+
+      function calculateOvertimePay(minutes, isHoliday) {
+        const hours = (Number(minutes) || 0) / 60;
+        if (hours <= 0) return 0;
+        const rate = getHourlyRate();
+        if (rate <= 0) return 0;
+
+        if (!isHoliday) {
+          if (hours <= 1) return Math.round(hours * 1.5 * rate);
+          return Math.round((1.5 + (hours - 1) * 2) * rate);
+        }
+
+        const isFiveDay = Number(state.settings.hariKerja) === 5;
+        let multiplierSum = 0;
+        if (isFiveDay) {
+          const tier1 = Math.min(hours, 8);
+          const tier2 = Math.min(Math.max(hours - 8, 0), 1);
+          const tier3 = Math.max(hours - 9, 0);
+          multiplierSum = tier1 * 2 + tier2 * 3 + tier3 * 4;
+        } else {
+          const tier1 = Math.min(hours, 7);
+          const tier2 = Math.min(Math.max(hours - 7, 0), 1);
+          const tier3 = Math.max(hours - 8, 0);
+          multiplierSum = tier1 * 2 + tier2 * 3 + tier3 * 4;
+        }
+        return Math.round(multiplierSum * rate);
+      }
+
+      function recomputeLogOvertime(log) {
+        const shift = state.shifts.find(s => s.id === log.shiftId) || {
+          start: log.shiftStart || '08:00',
+          end: log.shiftEnd || '17:00',
+          overnight: !!log.shiftOvernight
+        };
+        log.overtimeMinutes = calculateOvertimeMinutes(
+          log.tapInIso,
+          log.tapOutIso,
+          shift,
+          !!log.isHoliday,
+          { earlyIn: !!log.earlyIn, lateOut: !!log.lateOut }
+        );
+      }
+
+      // =======================================================================
+      // 4. PHOTO COMPRESSION & PREVIEW
+      // =======================================================================
+      function compressImageFile(file, maxWidth, quality, callback) {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          showToast('File harus berupa gambar.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            callback(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = function () { showToast('Gagal memproses foto.'); };
+          img.src = evt.target.result;
+        };
+        reader.onerror = function () { showToast('Gagal membaca file foto.'); };
+        reader.readAsDataURL(file);
+      }
+
+      function estimateDataUrlKB(dataUrl) {
+        if (!dataUrl) return 0;
+        const base64Len = dataUrl.length - (dataUrl.indexOf(',') + 1);
+        return Math.max(1, Math.round((base64Len * 3) / 4 / 1024));
+      }
+
+      function clearPendingPhoto() {
+        pendingPhotoDataUrl = null;
+        renderPendingPhotoPreview();
+      }
+
+      function renderPendingPhotoPreview() {
+        const wrap = document.getElementById('pendingPhotoPreviewWrap');
+        const img = document.getElementById('pendingPhotoImg');
+        const sizeEl = document.getElementById('pendingPhotoSize');
+        const badge = document.getElementById('photoAttachedBadge');
+        if (!wrap || !img || !badge) return;
+
+        if (pendingPhotoDataUrl) {
+          img.src = pendingPhotoDataUrl;
+          if (sizeEl) sizeEl.textContent = 'Terkompres otomatis (~' + estimateDataUrlKB(pendingPhotoDataUrl) + ' KB)';
+          wrap.classList.remove('hidden');
+          wrap.classList.add('flex');
+          badge.classList.remove('hidden');
+        } else {
+          img.src = '';
+          wrap.classList.add('hidden');
+          wrap.classList.remove('flex');
+          badge.classList.add('hidden');
+        }
+      }
+
+      function executeTapAction() {
+        const isHoliday = document.getElementById('isHolidayToggle').checked;
+        const note = document.getElementById('sessionNote').value.trim();
+
+        if (!state.activeSession) {
+          const shift = getSelectedShift();
+          state.activeSession = {
+            tapInIso: new Date().toISOString(),
+            shift: Object.assign({}, shift),
+            isHoliday,
+            note,
+            photoIn: pendingPhotoDataUrl || null
+          };
+          clearPendingPhoto();
+          saveState();
+          renderHome();
+          showToast('Tap In berhasil!');
+        } else {
+          const tapOutDate = new Date();
+          const tapInDate = new Date(state.activeSession.tapInIso);
+          const shift = state.activeSession.shift;
+          const otMin = calculateOvertimeMinutes(
+            state.activeSession.tapInIso,
+            tapOutDate.toISOString(),
+            shift,
+            isHoliday,
+            { earlyIn: false, lateOut: false }
+          );
+
+          state.logs.push({
+            id: 'log_' + Date.now(),
+            date: toLocalDateStr(tapInDate),
+            shiftId: shift.id,
+            shiftName: shift.name,
+            shiftStart: shift.start,
+            shiftEnd: shift.end,
+            shiftOvernight: !!shift.overnight,
+            tapInIso: state.activeSession.tapInIso,
+            tapOutIso: tapOutDate.toISOString(),
+            isHoliday,
+            note,
+            earlyIn: false,
+            lateOut: false,
+            break30: false,
+            overtimeMinutes: otMin,
+            photoIn: state.activeSession.photoIn || null,
+            photoOut: pendingPhotoDataUrl || null
+          });
+
+          state.activeSession = null;
+          state.disposableShift = null;
+          historyPeriodOffset = 0;
+          clearPendingPhoto();
+          document.getElementById('sessionNote').value = '';
+          document.getElementById('isHolidayToggle').checked = false;
+          saveState();
+          renderAll();
+          showToast(isHoliday ? 'Tap Out! Lembur libur: ' + formatDurationHM(otMin) : 'Tap Out berhasil disimpan ke Riwayat.');
+        }
+      }
+
+      function handlePhotoSelection(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, 640, 0.6, (dataUrl) => {
+          pendingPhotoDataUrl = dataUrl;
+          openPhotoPreview(
+            dataUrl,
+            state.activeSession ? 'Preview Foto Tap Out' : 'Preview Foto Tap In',
+            true
+          );
+        });
+        e.target.value = '';
+      }
+
+      function openPhotoPreview(src, title, confirmMode) {
+        const modal = document.getElementById('photoPreviewModal');
+        const actions = document.getElementById('photoPreviewConfirmActions');
+        const okBtn = document.getElementById('okPhotoConfirmBtn');
+        document.getElementById('photoPreviewFullImg').src = src;
+        document.getElementById('photoPreviewTitle').textContent = title || 'Foto Bukti';
+        if (confirmMode) {
+          actions.classList.remove('hidden');
+          okBtn.textContent = state.activeSession ? 'Gunakan & Tap Out' : 'Gunakan & Tap In';
+          okBtn.classList.toggle('bg-red-600', !!state.activeSession);
+          okBtn.classList.toggle('hover:bg-red-500', !!state.activeSession);
+          okBtn.classList.toggle('bg-gold', !state.activeSession);
+          okBtn.classList.toggle('hover:bg-gold-light', !state.activeSession);
+        } else {
+          actions.classList.add('hidden');
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closePhotoPreview(keepPending) {
+        const modal = document.getElementById('photoPreviewModal');
+        const actions = document.getElementById('photoPreviewConfirmActions');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        if (actions) actions.classList.add('hidden');
+        document.getElementById('photoPreviewFullImg').src = '';
+        if (!keepPending && pendingPhotoDataUrl) {
+          clearPendingPhoto();
+        }
+      }
+
+      // =======================================================================
+      // 5. UI FEEDBACK: TOAST & CONFIRM MODAL
+      // =======================================================================
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      // =======================================================================
+      // 6. THEME & HEADER
+      // =======================================================================
+      function applyTheme() {
+        const html = document.documentElement;
+        const sun = document.getElementById('themeIconSun');
+        const moon = document.getElementById('themeIconMoon');
+        const label = document.getElementById('settingsThemeLabel');
+        if (state.theme === 'light') {
+          html.classList.remove('dark');
+          html.classList.add('light');
+          sun.classList.remove('hidden');
+          moon.classList.add('hidden');
+          if (label) label.textContent = 'Light Mode';
+        } else {
+          html.classList.remove('light');
+          html.classList.add('dark');
+          sun.classList.add('hidden');
+          moon.classList.remove('hidden');
+          if (label) label.textContent = 'Dark Mode';
+        }
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      }
+
+      function renderHeader() {
+        document.getElementById('headerEmployeeId').textContent = state.employeeId ? state.employeeId : 'ID Karyawan';
+      }
+
+      // =======================================================================
+      // 7. RENDERING: HOME, RIWAYAT, PENGATURAN
+      // =======================================================================
+      function getSelectedShift() {
+        if (state.disposableShift) return state.disposableShift;
+        return state.shifts.find(s => s.id === state.selectedShiftId) || state.shifts[0];
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function renderHome() {
+        const gajiPokok = Number(state.settings.gajiPokok) || 0;
+        const tunjTetap = Number(state.settings.tunjanganTetap) || 0;
+        const tunjTidakTetap = Number(state.settings.tunjanganTidakTetap) || 0;
+
+        document.getElementById('homeBaseSalary').textContent = formatRupiah(gajiPokok);
+
+        const range = getCutoffRange(0);
+        const logs = getLogsInRange(range);
+        let totalOtMin = 0;
+        let totalOtPay = 0;
+        logs.forEach(log => {
+          const eff = getEffectiveOvertimeMinutes(log);
+          totalOtMin += eff;
+          totalOtPay += calculateOvertimePay(eff, !!log.isHoliday);
+        });
+
+        document.getElementById('homePeriodLabel').textContent = range.label;
+        document.getElementById('homeTotalPay').textContent = formatRupiah(totalOtPay);
+        document.getElementById('homeTotalHours').textContent = formatDurationHM(totalOtMin);
+        document.getElementById('homeTotalSessions').textContent = logs.length + ' hari';
+        document.getElementById('homeGrandTotal').textContent = formatRupiah(gajiPokok + tunjTetap + tunjTidakTetap + totalOtPay);
+
+        const select = document.getElementById('activeShiftSelect');
+        select.innerHTML = state.shifts.map(s =>
+          '<option value="' + s.id + '"' + (s.id === state.selectedShiftId ? ' selected' : '') + '>' +
+          escapeHtml(s.name) + ' • ' + s.start + '–' + s.end + '</option>'
+        ).join('');
+
+        const dispCard = document.getElementById('activeDisposableCard');
+        if (state.disposableShift) {
+          dispCard.classList.remove('hidden');
+          document.getElementById('disposableShiftTitle').textContent = state.disposableShift.name || 'Custom Shift';
+          document.getElementById('disposableShiftTime').textContent = state.disposableShift.start + ' – ' + state.disposableShift.end;
+          document.getElementById('disposableShiftOvernightTag').classList.toggle('hidden', !state.disposableShift.overnight);
+        } else {
+          dispCard.classList.add('hidden');
+        }
+
+        const infoBox = document.getElementById('activeSessionInfo');
+        const tapBtn = document.getElementById('tapActionBtn');
+        const photoBtn = document.getElementById('photoMenuBtn');
+        const tapText = document.getElementById('tapBtnText');
+
+        if (state.activeSession) {
+          infoBox.classList.remove('hidden');
+          document.getElementById('activeTapInTime').textContent = formatTimeHHMM(state.activeSession.tapInIso);
+          document.getElementById('activeShiftTag').textContent = state.activeSession.shift.name + ' (' + state.activeSession.shift.start + '–' + state.activeSession.shift.end + ')';
+          tapBtn.classList.remove('bg-gold', 'hover:bg-gold-light', 'gold-glow');
+          tapBtn.classList.add('bg-red-600', 'hover:bg-red-500', 'danger-glow');
+          if (photoBtn) {
+            photoBtn.classList.remove('bg-gold', 'hover:bg-gold-light', 'gold-glow');
+            photoBtn.classList.add('bg-red-600', 'hover:bg-red-500', 'danger-glow');
+          }
+          tapText.textContent = 'TAP OUT';
+          document.getElementById('isHolidayToggle').checked = !!state.activeSession.isHoliday;
+          document.getElementById('sessionNote').value = state.activeSession.note || '';
+        } else {
+          infoBox.classList.add('hidden');
+          tapBtn.classList.remove('bg-red-600', 'hover:bg-red-500', 'danger-glow');
+          tapBtn.classList.add('bg-gold', 'hover:bg-gold-light', 'gold-glow');
+          if (photoBtn) {
+            photoBtn.classList.remove('bg-red-600', 'hover:bg-red-500', 'danger-glow');
+            photoBtn.classList.add('bg-gold', 'hover:bg-gold-light', 'gold-glow');
+          }
+          tapText.textContent = 'TAP IN';
+        }
+
+        renderPendingPhotoPreview();
+      }
+
+      function renderHistory() {
+        const range = getCutoffRange(historyPeriodOffset);
+        const logs = getLogsInRange(range);
+        document.getElementById('historyPeriodLabel').textContent = range.label;
+
+        let totalMin = 0;
+        let totalPay = 0;
+        logs.forEach(log => {
+          const eff = getEffectiveOvertimeMinutes(log);
+          totalMin += eff;
+          totalPay += calculateOvertimePay(eff, !!log.isHoliday);
+        });
+
+        document.getElementById('historyTotalDays').textContent = logs.length;
+        document.getElementById('historyTotalHours').textContent = formatDurationHM(totalMin);
+        document.getElementById('historyTotalPay').textContent = formatRupiah(totalPay);
+
+        const list = document.getElementById('historyList');
+        if (!logs.length) {
+          list.innerHTML =
+            '<div class="rounded-2xl bg-surface border border-white/5 p-8 text-center">' +
+            '<p class="text-sm font-semibold text-neutral-300">Belum ada riwayat</p>' +
+            '<p class="text-xs text-neutral-500 mt-1">Lakukan Tap In/Out atau gunakan Input Manual.</p>' +
+            '</div>';
+          return;
+        }
+
+        list.innerHTML = logs.map(log => {
+          const effMin = getEffectiveOvertimeMinutes(log);
+          const pay = calculateOvertimePay(effMin, !!log.isHoliday);
+          const inTime = formatTimeHHMM(log.tapInIso);
+          const outTime = formatTimeHHMM(log.tapOutIso);
+          const holidayBadge = log.isHoliday
+            ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Libur</span>'
+            : '';
+
+          let photosHtml = '';
+          if (log.photoIn || log.photoOut) {
+            photosHtml = '<div class="flex items-center gap-2 pt-2 border-t border-white/5">';
+            if (log.photoIn) {
+              photosHtml +=
+                '<button type="button" data-action="view-photo" data-src="' + log.photoIn + '" data-title="Foto Tap In (' + inTime + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-card border border-white/10 hover:border-gold transition-colors">' +
+                '<img src="' + log.photoIn + '" alt="Tap In" class="w-6 h-6 rounded object-cover">' +
+                '<span class="text-[10px] text-neutral-300 font-medium">In</span></button>';
+            }
+            if (log.photoOut) {
+              photosHtml +=
+                '<button type="button" data-action="view-photo" data-src="' + log.photoOut + '" data-title="Foto Tap Out (' + outTime + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-card border border-white/10 hover:border-gold transition-colors">' +
+                '<img src="' + log.photoOut + '" alt="Tap Out" class="w-6 h-6 rounded object-cover">' +
+                '<span class="text-[10px] text-neutral-300 font-medium">Out</span></button>';
+            }
+            photosHtml += '</div>';
+          }
+
+          return (
+            '<div class="rounded-2xl bg-surface border border-white/5 p-4 space-y-2.5">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div>' +
+                  '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<p class="text-xs font-bold text-white">' + formatShortDateID(log.date) + '</p>' +
+                    holidayBadge +
+                  '</div>' +
+                  '<p class="text-[11px] text-neutral-400 mt-0.5">' + escapeHtml(log.shiftName || 'Shift') + ' • ' + inTime + ' – ' + outTime + '</p>' +
+                '</div>' +
+                '<div class="text-right shrink-0">' +
+                  '<p class="text-sm font-extrabold text-gold">' + formatRupiah(pay) + '</p>' +
+                  '<p class="text-[11px] text-neutral-400">' + formatDurationHM(effMin) + '</p>' +
+                '</div>' +
+              '</div>' +
+
+              (log.note ? '<p class="text-[11px] text-neutral-300 bg-card rounded-lg px-2.5 py-1.5 border border-white/5">' + escapeHtml(log.note) + '</p>' : '') +
+
+              photosHtml +
+
+              '<div class="pt-2 border-t border-white/5 space-y-2">' +
+                '<div class="flex flex-col gap-1.5">' +
+                  '<label class="flex items-center gap-2 text-[11px] text-neutral-300 cursor-pointer select-none">' +
+                    '<input type="checkbox" data-action="toggle-early" data-id="' + log.id + '"' + (log.earlyIn ? ' checked' : '') + ' class="w-3.5 h-3.5 rounded accent-gold">' +
+                    '<span>Early In (lembur di awal)</span>' +
+                  '</label>' +
+                  '<label class="flex items-center gap-2 text-[11px] text-neutral-300 cursor-pointer select-none">' +
+                    '<input type="checkbox" data-action="toggle-late" data-id="' + log.id + '"' + (log.lateOut ? ' checked' : '') + ' class="w-3.5 h-3.5 rounded accent-gold">' +
+                    '<span>Late Out (lembur di akhir)</span>' +
+                  '</label>' +
+                '</div>' +
+                '<div class="flex items-center justify-between pt-1">' +
+                  '<label class="flex items-center gap-2 cursor-pointer select-none">' +
+                    '<div class="relative inline-flex items-center">' +
+                      '<input type="checkbox" data-action="toggle-break" data-id="' + log.id + '"' + (log.break30 ? ' checked' : '') + ' class="sr-only peer">' +
+                      '<div class="w-8 h-4 bg-neutral-700 rounded-full peer peer-checked:bg-gold transition-colors after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>' +
+                    '</div>' +
+                    '<span class="text-[11px] text-neutral-300">Istirahat 30 mnt</span>' +
+                  '</label>' +
+                  '<div class="flex items-center gap-1.5">' +
+                    '<button type="button" data-action="edit-log" data-id="' + log.id + '" class="p-1.5 rounded-lg bg-card border border-white/10 text-neutral-300 hover:text-gold" title="Edit">' +
+                      '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z"></path></svg>' +
+                    '</button>' +
+                    '<button type="button" data-action="delete-log" data-id="' + log.id + '" class="p-1.5 rounded-lg bg-card border border-white/10 text-neutral-300 hover:text-red-400" title="Hapus">' +
+                      '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-9 0h10"></path></svg>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderSettings() {
+        document.getElementById('settingEmployeeId').value = state.employeeId || '';
+        document.getElementById('settingGajiPokok').value = formatThousands(state.settings.gajiPokok);
+        document.getElementById('settingTunjangan').value = formatThousands(state.settings.tunjanganTetap);
+        document.getElementById('settingTunjanganTidakTetap').value = formatThousands(state.settings.tunjanganTidakTetap);
+        document.getElementById('settingHariKerja').value = String(state.settings.hariKerja || 5);
+        document.getElementById('settingCutoff').value = String(state.settings.cutoffDate || 15);
+        updateHourlyRatePreview();
+
+        const list = document.getElementById('shiftMasterList');
+        list.innerHTML = state.shifts.map(s =>
+          '<div class="rounded-xl bg-card border border-white/5 px-3.5 py-2.5 flex items-center justify-between gap-2">' +
+            '<div>' +
+              '<p class="text-xs font-bold text-white">' + escapeHtml(s.name) + '</p>' +
+              '<p class="text-[11px] text-neutral-400">' + s.start + ' – ' + s.end + (s.overnight ? ' • Lintas Hari' : '') + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5">' +
+              '<button type="button" data-action="edit-shift" data-id="' + s.id + '" class="px-2 py-1 rounded-lg bg-surface border border-white/10 text-[11px] text-neutral-300 hover:text-gold">Edit</button>' +
+              (state.shifts.length > 1
+                ? '<button type="button" data-action="delete-shift" data-id="' + s.id + '" class="px-2 py-1 rounded-lg bg-surface border border-white/10 text-[11px] text-neutral-300 hover:text-red-400">Hapus</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        ).join('');
+      }
+
+      function updateHourlyRatePreview() {
+        const gp = parseCurrencyInput(document.getElementById('settingGajiPokok').value);
+        const tt = parseCurrencyInput(document.getElementById('settingTunjangan').value);
+        document.getElementById('hourlyRatePreview').textContent = formatRupiah((gp + tt) / 173);
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderHeader();
+        renderHome();
+        renderHistory();
+        renderSettings();
+      }
+
+      // =======================================================================
+      // 8. LIVE CLOCK
+      // =======================================================================
+      function tickClock() {
+        const now = new Date();
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        document.getElementById('liveDate').textContent = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+        document.getElementById('liveClock').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+
+        if (state.activeSession) {
+          const diffSec = Math.max(0, Math.floor((now - new Date(state.activeSession.tapInIso)) / 1000));
+          const hh = Math.floor(diffSec / 3600);
+          const mm = Math.floor((diffSec % 3600) / 60);
+          const ss = diffSec % 60;
+          document.getElementById('runningDuration').textContent = pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss);
+        }
+      }
+
+      // =======================================================================
+      // 9. MODALS: MANUAL ENTRY & EMPLOYEE ID
+      // =======================================================================
+      function renderManualPhotoPreviews() {
+        const inEmpty = document.getElementById('manualPhotoInEmpty');
+        const inWrap = document.getElementById('manualPhotoInPreviewWrap');
+        const inImg = document.getElementById('manualPhotoInImg');
+        if (manualPhotoInDataUrl) {
+          inImg.src = manualPhotoInDataUrl;
+          inEmpty.classList.add('hidden');
+          inWrap.classList.remove('hidden');
+          inWrap.classList.add('flex');
+        } else {
+          inImg.src = '';
+          inEmpty.classList.remove('hidden');
+          inWrap.classList.add('hidden');
+          inWrap.classList.remove('flex');
+        }
+
+        const outEmpty = document.getElementById('manualPhotoOutEmpty');
+        const outWrap = document.getElementById('manualPhotoOutPreviewWrap');
+        const outImg = document.getElementById('manualPhotoOutImg');
+        if (manualPhotoOutDataUrl) {
+          outImg.src = manualPhotoOutDataUrl;
+          outEmpty.classList.add('hidden');
+          outWrap.classList.remove('hidden');
+          outWrap.classList.add('flex');
+        } else {
+          outImg.src = '';
+          outEmpty.classList.remove('hidden');
+          outWrap.classList.add('hidden');
+          outWrap.classList.remove('flex');
+        }
+      }
+
+      function applyManualShiftDefaults(shiftId) {
+        const shift = state.shifts.find(s => s.id === shiftId) || state.shifts[0];
+        if (!shift) return;
+        document.getElementById('manualTapIn').value = shift.start || '08:00';
+        document.getElementById('manualTapOut').value = shift.end || '17:00';
+      }
+
+      function openManualModal(editLog) {
+        const modal = document.getElementById('manualModal');
+        const shiftSelect = document.getElementById('manualShift');
+        shiftSelect.innerHTML = state.shifts.map(s =>
+          '<option value="' + s.id + '">' + escapeHtml(s.name) + ' • ' + s.start + '–' + s.end + '</option>'
+        ).join('');
+
+        if (editLog) {
+          document.getElementById('manualModalTitle').textContent = 'Edit Riwayat Lembur';
+          document.getElementById('editLogId').value = editLog.id;
+          document.getElementById('manualDate').value = editLog.date;
+          shiftSelect.value = editLog.shiftId || state.shifts[0].id;
+          document.getElementById('manualTapIn').value = formatTimeHHMM(editLog.tapInIso);
+          document.getElementById('manualTapOut').value = formatTimeHHMM(editLog.tapOutIso);
+          document.getElementById('manualIsHoliday').checked = !!editLog.isHoliday;
+          document.getElementById('manualNote').value = editLog.note || '';
+          manualPhotoInDataUrl = editLog.photoIn || null;
+          manualPhotoOutDataUrl = editLog.photoOut || null;
+        } else {
+          document.getElementById('manualModalTitle').textContent = 'Input Lembur Manual';
+          document.getElementById('editLogId').value = '';
+          document.getElementById('manualDate').value = toLocalDateStr(new Date());
+          shiftSelect.value = state.selectedShiftId || state.shifts[0].id;
+          applyManualShiftDefaults(shiftSelect.value);
+          document.getElementById('manualIsHoliday').checked = false;
+          document.getElementById('manualNote').value = '';
+          manualPhotoInDataUrl = null;
+          manualPhotoOutDataUrl = null;
+        }
+
+        renderManualPhotoPreviews();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeManualModal() {
+        const modal = document.getElementById('manualModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openEmployeeIdModal() {
+        document.getElementById('employeeIdInput').value = state.employeeId || '';
+        const modal = document.getElementById('employeeIdModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEmployeeIdModal() {
+        const modal = document.getElementById('employeeIdModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // =======================================================================
+      // 10. EVENT LISTENERS
+      // =======================================================================
+      function bindEvents() {
+        // Bottom Nav Tabs
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + target).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => {
+              b.classList.remove('text-gold');
+              b.classList.add('text-neutral-400');
+            });
+            btn.classList.add('text-gold');
+            btn.classList.remove('text-neutral-400');
+            if (target === 'riwayat') renderHistory();
+          });
+        });
+
+        // Theme Toggles
+        document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+        document.getElementById('settingsThemeToggleBtn').addEventListener('click', toggleTheme);
+
+        // Reset Data
+        document.getElementById('resetDataBtn').addEventListener('click', () => {
+          openConfirm('Reset Semua Data', 'Semua pengaturan, shift custom, foto, dan riwayat lembur akan dihapus permanen.', () => {
+            state = getDefaultState();
+            historyPeriodOffset = 0;
+            pendingPhotoDataUrl = null;
+            manualPhotoInDataUrl = null;
+            manualPhotoOutDataUrl = null;
+            try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+            saveState();
+            renderAll();
+            showToast('Semua data berhasil direset.');
+          });
+        });
+
+        // Employee ID Modal
+        document.getElementById('employeeIdBtn').addEventListener('click', openEmployeeIdModal);
+        document.getElementById('closeEmployeeIdModalBtn').addEventListener('click', closeEmployeeIdModal);
+        document.getElementById('cancelEmployeeIdBtn').addEventListener('click', closeEmployeeIdModal);
+        document.getElementById('employeeIdForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.employeeId = document.getElementById('employeeIdInput').value.trim();
+          saveState();
+          renderHeader();
+          document.getElementById('settingEmployeeId').value = state.employeeId;
+          closeEmployeeIdModal();
+          showToast('ID Karyawan disimpan.');
+        });
+
+        // Shift Select
+        document.getElementById('activeShiftSelect').addEventListener('change', (e) => {
+          state.selectedShiftId = e.target.value;
+          saveState();
+        });
+
+        // Disposable Custom Shift
+        const customForm = document.getElementById('homeCustomShiftForm');
+        document.getElementById('toggleCustomShiftBtn').addEventListener('click', () => {
+          customForm.classList.toggle('hidden');
+        });
+        document.getElementById('cancelCustomShiftBtn').addEventListener('click', () => {
+          customForm.classList.add('hidden');
+        });
+        customForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('homeCustomShiftName').value.trim() || 'Custom Shift';
+          const start = document.getElementById('homeCustomShiftStart').value;
+          const end = document.getElementById('homeCustomShiftEnd').value;
+          const overnight = document.getElementById('homeCustomShiftOvernight').checked;
+          if (!start || !end) return;
+          state.disposableShift = { id: 'custom_' + Date.now(), name, start, end, overnight };
+          saveState();
+          customForm.classList.add('hidden');
+          customForm.reset();
+          renderHome();
+          showToast('Custom Shift diterapkan.');
+        });
+        document.getElementById('clearDisposableShiftBtn').addEventListener('click', () => {
+          state.disposableShift = null;
+          saveState();
+          renderHome();
+        });
+
+        // Tap Action & Photo Popover
+        document.getElementById('tapActionBtn').addEventListener('click', executeTapAction);
+        const photoMenuBtn = document.getElementById('photoMenuBtn');
+        const photoPopover = document.getElementById('photoSourcePopover');
+        photoMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          photoPopover.classList.toggle('hidden');
+        });
+        photoPopover.addEventListener('click', (e) => e.stopPropagation());
+        document.addEventListener('click', () => photoPopover.classList.add('hidden'));
+
+        const closePopoverOnPick = (e) => {
+          photoPopover.classList.add('hidden');
+          handlePhotoSelection(e);
+        };
+        document.getElementById('cameraPhotoInput').addEventListener('change', closePopoverOnPick);
+        document.getElementById('galleryPhotoInput').addEventListener('change', closePopoverOnPick);
+        document.getElementById('removePendingPhotoBtn').addEventListener('click', clearPendingPhoto);
+        document.getElementById('pendingPhotoImg').addEventListener('click', () => {
+          if (pendingPhotoDataUrl) {
+            openPhotoPreview(pendingPhotoDataUrl, state.activeSession ? 'Preview Foto Tap Out' : 'Preview Foto Tap In', false);
+          }
+        });
+
+        // Photo Preview Modal Events
+        document.getElementById('closePhotoPreviewBtn').addEventListener('click', () => closePhotoPreview(false));
+        document.getElementById('cancelPhotoConfirmBtn').addEventListener('click', () => closePhotoPreview(false));
+        document.getElementById('okPhotoConfirmBtn').addEventListener('click', () => {
+          closePhotoPreview(true);
+          executeTapAction();
+        });
+        document.getElementById('photoPreviewModal').addEventListener('click', (e) => {
+          if (e.target.id === 'photoPreviewModal') closePhotoPreview(false);
+        });
+
+        // History Navigation & Actions
+        document.getElementById('prevPeriodBtn').addEventListener('click', () => {
+          historyPeriodOffset -= 1;
+          renderHistory();
+        });
+        document.getElementById('nextPeriodBtn').addEventListener('click', () => {
+          historyPeriodOffset += 1;
+          renderHistory();
+        });
+        document.getElementById('openManualModalBtn').addEventListener('click', () => openManualModal(null));
+        document.getElementById('closeManualModalBtn').addEventListener('click', closeManualModal);
+        document.getElementById('cancelManualBtn').addEventListener('click', closeManualModal);
+
+        // Update default Tap In/Out time when changing shift in Manual Entry (new entry only)
+        document.getElementById('manualShift').addEventListener('change', (e) => {
+          if (!document.getElementById('editLogId').value) {
+            applyManualShiftDefaults(e.target.value);
+          }
+        });
+
+        // Manual Entry Photo Handlers (BOTH Kamera & Galeri for In and Out)
+        ['manualPhotoInCamera', 'manualPhotoInGallery'].forEach(id => {
+          document.getElementById(id).addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 640, 0.6, (dataUrl) => {
+              manualPhotoInDataUrl = dataUrl;
+              renderManualPhotoPreviews();
+            });
+            e.target.value = '';
+          });
+        });
+
+        ['manualPhotoOutCamera', 'manualPhotoOutGallery'].forEach(id => {
+          document.getElementById(id).addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 640, 0.6, (dataUrl) => {
+              manualPhotoOutDataUrl = dataUrl;
+              renderManualPhotoPreviews();
+            });
+            e.target.value = '';
+          });
+        });
+
+        document.getElementById('removeManualPhotoInBtn').addEventListener('click', () => {
+          manualPhotoInDataUrl = null;
+          renderManualPhotoPreviews();
+        });
+        document.getElementById('removeManualPhotoOutBtn').addEventListener('click', () => {
+          manualPhotoOutDataUrl = null;
+          renderManualPhotoPreviews();
+        });
+        document.getElementById('manualPhotoInImg').addEventListener('click', () => {
+          if (manualPhotoInDataUrl) openPhotoPreview(manualPhotoInDataUrl, 'Foto Tap In', false);
+        });
+        document.getElementById('manualPhotoOutImg').addEventListener('click', () => {
+          if (manualPhotoOutDataUrl) openPhotoPreview(manualPhotoOutDataUrl, 'Foto Tap Out', false);
+        });
+
+        // Manual Entry Form Submit
+        document.getElementById('manualEntryForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editLogId').value;
+          const dateStr = document.getElementById('manualDate').value;
+          const shiftId = document.getElementById('manualShift').value;
+          const inStr = document.getElementById('manualTapIn').value;
+          const outStr = document.getElementById('manualTapOut').value;
+          const isHoliday = document.getElementById('manualIsHoliday').checked;
+          const note = document.getElementById('manualNote').value.trim();
+
+          const shift = state.shifts.find(s => s.id === shiftId) || state.shifts[0];
+          const dp = dateStr.split('-').map(Number);
+          const ip = inStr.split(':').map(Number);
+          const op = outStr.split(':').map(Number);
+          const tapInDate = new Date(dp[0], dp[1] - 1, dp[2], ip[0], ip[1], 0, 0);
+          let tapOutDate = new Date(dp[0], dp[1] - 1, dp[2], op[0], op[1], 0, 0);
+          if (tapOutDate <= tapInDate) tapOutDate.setDate(tapOutDate.getDate() + 1);
+
+          if (editId) {
+            const log = state.logs.find(l => l.id === editId);
+            if (log) {
+              log.date = dateStr;
+              log.shiftId = shift.id;
+              log.shiftName = shift.name;
+              log.shiftStart = shift.start;
+              log.shiftEnd = shift.end;
+              log.shiftOvernight = !!shift.overnight;
+              log.tapInIso = tapInDate.toISOString();
+              log.tapOutIso = tapOutDate.toISOString();
+              log.isHoliday = isHoliday;
+              log.note = note;
+              log.photoIn = manualPhotoInDataUrl || null;
+              log.photoOut = manualPhotoOutDataUrl || null;
+              recomputeLogOvertime(log);
+            }
+          } else {
+            const newLog = {
+              id: 'log_' + Date.now(),
+              date: dateStr,
+              shiftId: shift.id,
+              shiftName: shift.name,
+              shiftStart: shift.start,
+              shiftEnd: shift.end,
+              shiftOvernight: !!shift.overnight,
+              tapInIso: tapInDate.toISOString(),
+              tapOutIso: tapOutDate.toISOString(),
+              isHoliday,
+              note,
+              earlyIn: false,
+              lateOut: false,
+              break30: false,
+              overtimeMinutes: 0,
+              photoIn: manualPhotoInDataUrl || null,
+              photoOut: manualPhotoOutDataUrl || null
+            };
+            recomputeLogOvertime(newLog);
+            state.logs.push(newLog);
+          }
+
+          saveState();
+          closeManualModal();
+          renderAll();
+          showToast(editId ? 'Riwayat diperbarui.' : 'Input manual ditambahkan.');
+        });
+
+        // History List Delegation
+        document.getElementById('historyList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          if (action === 'view-photo') {
+            openPhotoPreview(btn.getAttribute('data-src'), btn.getAttribute('data-title'), false);
+            return;
+          }
+          const id = btn.getAttribute('data-id');
+          const log = state.logs.find(l => l.id === id);
+          if (!log) return;
+          if (action === 'edit-log') {
+            openManualModal(log);
+          } else if (action === 'delete-log') {
+            openConfirm('Hapus Riwayat', 'Hapus catatan absen tanggal ' + formatShortDateID(log.date) + '?', () => {
+              state.logs = state.logs.filter(l => l.id !== id);
+              saveState();
+              renderAll();
+              showToast('Riwayat dihapus.');
+            });
+          }
+        });
+
+        document.getElementById('historyList').addEventListener('change', (e) => {
+          const input = e.target;
+          const action = input.getAttribute('data-action');
+          const id = input.getAttribute('data-id');
+          const log = state.logs.find(l => l.id === id);
+          if (!log) return;
+          if (action === 'toggle-early') {
+            log.earlyIn = input.checked;
+            recomputeLogOvertime(log);
+          } else if (action === 'toggle-late') {
+            log.lateOut = input.checked;
+            recomputeLogOvertime(log);
+          } else if (action === 'toggle-break') {
+            log.break30 = input.checked;
+          }
+          saveState();
+          renderHome();
+          renderHistory();
+        });
+
+        // Export CSV
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const range = getCutoffRange(historyPeriodOffset);
+          const logs = getLogsInRange(range);
+          if (!logs.length) {
+            showToast('Tidak ada data untuk diekspor.');
+            return;
+          }
+          const rows = [['Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Hari Libur', 'Early In', 'Late Out', 'Istirahat 30 mnt', 'Durasi Lembur (mnt)', 'Upah Lembur (Rp)', 'Catatan']];
+          logs.forEach(log => {
+            const eff = getEffectiveOvertimeMinutes(log);
+            const pay = calculateOvertimePay(eff, !!log.isHoliday);
+            rows.push([
+              log.date,
+              log.shiftName || '',
+              formatTimeHHMM(log.tapInIso),
+              formatTimeHHMM(log.tapOutIso),
+              log.isHoliday ? 'Ya' : 'Tidak',
+              log.earlyIn ? 'Ya' : 'Tidak',
+              log.lateOut ? 'Ya' : 'Tidak',
+              log.break30 ? 'Ya' : 'Tidak',
+              String(eff),
+              String(pay),
+              '"' + String(log.note || '').replace(/"/g, '""') + '"'
+            ]);
+          });
+          const csv = rows.map(r => r.join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'catat_lembur_' + toLocalDateStr(range.endDate) + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('CSV berhasil diunduh.');
+        });
+
+        // Settings Inputs
+        ['settingGajiPokok', 'settingTunjangan', 'settingTunjanganTidakTetap'].forEach(id => {
+          const el = document.getElementById(id);
+          el.addEventListener('input', () => {
+            el.value = formatThousands(el.value);
+            updateHourlyRatePreview();
+          });
+        });
+
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+          state.employeeId = document.getElementById('settingEmployeeId').value.trim();
+          state.settings.gajiPokok = parseCurrencyInput(document.getElementById('settingGajiPokok').value);
+          state.settings.tunjanganTetap = parseCurrencyInput(document.getElementById('settingTunjangan').value);
+          state.settings.tunjanganTidakTetap = parseCurrencyInput(document.getElementById('settingTunjanganTidakTetap').value);
+          state.settings.hariKerja = Number(document.getElementById('settingHariKerja').value) || 5;
+          state.settings.cutoffDate = Math.min(28, Math.max(1, Number(document.getElementById('settingCutoff').value) || 15));
+          saveState();
+          renderAll();
+          showToast('Pengaturan berhasil disimpan.');
+        });
+
+        // Master Shift List Actions
+        document.getElementById('shiftMasterList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+          const shift = state.shifts.find(s => s.id === id);
+          if (!shift) return;
+
+          if (action === 'edit-shift') {
+            document.getElementById('editShiftId').value = shift.id;
+            document.getElementById('shiftNameInput').value = shift.name;
+            document.getElementById('shiftStartInput').value = shift.start;
+            document.getElementById('shiftEndInput').value = shift.end;
+            document.getElementById('shiftOvernightInput').checked = !!shift.overnight;
+            document.getElementById('shiftFormTitle').textContent = 'Edit Shift';
+            document.getElementById('shiftSubmitBtn').textContent = 'Simpan Perubahan Shift';
+            document.getElementById('cancelShiftEditBtn').classList.remove('hidden');
+          } else if (action === 'delete-shift') {
+            openConfirm('Hapus Shift', 'Hapus "' + shift.name + '" dari Master Shift?', () => {
+              state.shifts = state.shifts.filter(s => s.id !== id);
+              if (state.selectedShiftId === id) state.selectedShiftId = state.shifts[0].id;
+              saveState();
+              renderAll();
+              showToast('Shift dihapus.');
+            });
+          }
+        });
+
+        document.getElementById('cancelShiftEditBtn').addEventListener('click', resetShiftForm);
+
+        document.getElementById('shiftForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editShiftId').value;
+          const name = document.getElementById('shiftNameInput').value.trim();
+          const start = document.getElementById('shiftStartInput').value;
+          const end = document.getElementById('shiftEndInput').value;
+          const overnight = document.getElementById('shiftOvernightInput').checked;
+          if (!name || !start || !end) return;
+
+          if (editId) {
+            const s = state.shifts.find(item => item.id === editId);
+            if (s) { s.name = name; s.start = start; s.end = end; s.overnight = overnight; }
+          } else {
+            state.shifts.push({ id: 'shift_' + Date.now(), name, start, end, overnight });
+          }
+          saveState();
+          resetShiftForm();
+          renderAll();
+          showToast(editId ? 'Shift diperbarui.' : 'Shift baru ditambahkan.');
+        });
+
+        function resetShiftForm() {
+          document.getElementById('shiftForm').reset();
+          document.getElementById('editShiftId').value = '';
+          document.getElementById('shiftFormTitle').textContent = 'Tambah Shift Baru';
+          document.getElementById('shiftSubmitBtn').textContent = '+ Tambah Shift';
+          document.getElementById('cancelShiftEditBtn').classList.add('hidden');
+        }
+
+        // Confirm Modal
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          if (typeof confirmCallback === 'function') confirmCallback();
+          closeConfirm();
+        });
+      }
+
+      // Initialize App
+      renderAll();
+      bindEvents();
+      tickClock();
+      setInterval(tickClock, 1000);
+    })();
+  </script>
+</body>
+</html>
