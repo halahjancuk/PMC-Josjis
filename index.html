@@ -1144,21 +1144,18 @@
         const sun = document.getElementById('themeIconSun');
         const moon = document.getElementById('themeIconMoon');
         const label = document.getElementById('settingsThemeLabel');
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (state.theme === 'light') {
           html.classList.remove('dark');
           html.classList.add('light');
           sun.classList.remove('hidden');
           moon.classList.add('hidden');
           if (label) label.textContent = 'Light Mode';
-          if (metaTheme) metaTheme.setAttribute('content', '#0070d2');
         } else {
           html.classList.remove('light');
           html.classList.add('dark');
           sun.classList.add('hidden');
           moon.classList.remove('hidden');
           if (label) label.textContent = 'Dark Mode';
-          if (metaTheme) metaTheme.setAttribute('content', '#0d0d0d');
         }
       }
 
