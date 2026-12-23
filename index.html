@@ -512,6 +512,22 @@
             </select>
           </div>
 
+          <div class="rounded-xl bg-card border border-white/10 p-3 space-y-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Potongan Dalam Slip Gaji</p>
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span class="text-xs font-medium text-neutral-200">BPJS Ketenagakerjaan</span>
+              <input type="checkbox" id="settingBpjsTkEnabled" class="w-4 h-4 rounded accent-gold" checked>
+            </label>
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span class="text-xs font-medium text-neutral-200">BPJS Kesehatan</span>
+              <input type="checkbox" id="settingBpjsKesEnabled" class="w-4 h-4 rounded accent-gold" checked>
+            </label>
+            <label class="flex items-center justify-between cursor-pointer select-none">
+              <span class="text-xs font-medium text-neutral-200">PPh 21</span>
+              <input type="checkbox" id="settingPph21Enabled" class="w-4 h-4 rounded accent-gold" checked>
+            </label>
+          </div>
+
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="settingHariKerja" class="block text-xs font-medium text-neutral-400 mb-1.5">Hari Kerja Reguler</label>
@@ -621,110 +637,112 @@
           <label class="block text-xs text-neutral-400 mb-1">Shift</label>
           <select id="manualShift" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold"></select>
         </div>
+        <!-- Inline Custom Shift Fields for Manual Entry / Edit (Not saved to Master Shift) -->
+        <div id="manualCustomShiftWrap" class="hidden rounded-xl bg-card/60 border border-gold/30 p-3 space-y-2.5">
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">Nama Shift Manual</label>
+            <input type="text" id="manualCustomShiftName" placeholder="Contoh: Shift Middle" class="w-full bg-surface border border-white/10 text-white placeholder-neutral-500 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-gold">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-neutral-400 mb-1">Jam Masuk Shift</label>
+              <input type="time" id="manualCustomShiftStart" class="w-full bg-surface border border-white/10 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="block text-[10px] text-neutral-400 mb-1">Jam Pulang Shift</label>
+              <input type="time" id="manualCustomShiftEnd" class="w-full bg-surface border border-white/10 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-gold">
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-[11px] text-neutral-300 cursor-pointer select-none">
+            <input type="checkbox" id="manualCustomShiftOvernight" class="w-3.5 h-3.5 rounded accent-gold">
+            <span>Lintas Hari (pulang lewat 00:00)</span>
+          </label>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-neutral-400 mb-1">Jam Tap In</label>
+            <label class="block text-xs text-neutral-400 mb-1">Tap In</label>
             <input type="time" id="manualTapIn" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
           </div>
           <div>
-            <label class="block text-xs text-neutral-400 mb-1">Jam Tap Out</label>
+            <label class="block text-xs text-neutral-400 mb-1">Tap Out</label>
             <input type="time" id="manualTapOut" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
           </div>
         </div>
-        <label class="flex items-center gap-2.5 text-xs text-neutral-300 cursor-pointer py-1">
-          <input type="checkbox" id="manualIsHoliday" class="w-4 h-4 rounded accent-gold">
-          <span>Hari Libur / Akhir Pekan</span>
-        </label>
-        <!-- Custom Break Duration (Hours & Minutes) -->
         <div class="space-y-1.5">
           <label class="block text-xs text-neutral-400">Waktu Istirahat (Opsional)</label>
-          <div class="flex items-center gap-2">
-            <div class="flex-1 flex items-center gap-1.5">
-              <input type="number" id="manualBreakHours" min="0" max="24" placeholder="0" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold text-center">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex items-center gap-1.5 bg-card border border-white/10 rounded-xl px-3 py-2">
+              <input type="number" id="manualBreakHours" min="0" placeholder="0" class="w-full bg-transparent text-white text-sm focus:outline-none">
               <span class="text-xs text-neutral-400 shrink-0">jam</span>
             </div>
-            <div class="flex-1 flex items-center gap-1.5">
-              <input type="number" id="manualBreakMinutes" min="0" max="59" placeholder="0" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold text-center">
+            <div class="flex items-center gap-1.5 bg-card border border-white/10 rounded-xl px-3 py-2">
+              <input type="number" id="manualBreakMinutes" min="0" max="59" placeholder="0" class="w-full bg-transparent text-white text-sm focus:outline-none">
               <span class="text-xs text-neutral-400 shrink-0">menit</span>
             </div>
           </div>
         </div>
+        <label class="flex items-center gap-2.5 text-xs text-neutral-300 cursor-pointer select-none py-1">
+          <input type="checkbox" id="manualIsHoliday" class="w-4 h-4 rounded accent-gold bg-card border-white/20">
+          <span>Hari Libur / Akhir Pekan</span>
+        </label>
         <div>
           <label class="block text-xs text-neutral-400 mb-1">Catatan (Opsional)</label>
-          <input type="text" id="manualNote" placeholder="Keterangan lembur..." class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
+          <input type="text" id="manualNote" placeholder="Catatan lembur..." class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
         </div>
-
-        <!-- Optional Photo Inputs (Kamera & Galeri - Atas Bawah) for Manual Entry / Edit -->
-        <div class="pt-1 space-y-2">
-          <label class="block text-xs text-neutral-400">Foto Bukti (Opsional)</label>
+        <div class="space-y-1.5">
+          <p class="text-xs text-neutral-400">Foto Bukti (Opsional)</p>
           <div class="grid grid-cols-2 gap-2.5">
-            <!-- Manual Tap In Photo -->
-            <div class="rounded-xl bg-card border border-white/10 p-2 space-y-1.5">
-              <p class="text-[10px] font-semibold text-neutral-400 text-center uppercase tracking-wider">Foto Tap In</p>
-              <input type="file" id="manualPhotoInCamera" accept="image/*" capture="environment" class="hidden">
-              <input type="file" id="manualPhotoInGallery" accept="image/*" class="hidden">
+            <div class="rounded-xl bg-card border border-white/10 p-2.5 space-y-2">
+              <span class="block text-[10px] font-semibold text-neutral-300">Foto Tap In</span>
               <div id="manualPhotoInEmpty" class="flex flex-col gap-1.5">
-                <label for="manualPhotoInCamera" class="w-full py-2 px-2 rounded-lg bg-surface border border-gold/40 hover:bg-gold/20 text-[10px] font-semibold text-gold flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <label class="w-full py-2 rounded-lg bg-surface border border-gold text-[10px] font-semibold text-gold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-gold-soft transition-colors">
+                  <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                     <circle cx="12" cy="13" r="3"></circle>
                   </svg>
                   <span>Kamera</span>
+                  <input type="file" id="manualPhotoInCamera" accept="image/*" capture="environment" class="hidden">
                 </label>
-                <label for="manualPhotoInGallery" class="w-full py-2 px-2 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <label class="w-full py-2 rounded-lg bg-surface border border-white/10 text-[10px] font-medium text-neutral-300 flex items-center justify-center gap-1.5 cursor-pointer hover:border-gold transition-colors">
+                  <svg class="w-3.5 h-3.5 text-neutral-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                   </svg>
                   <span>Galeri</span>
+                  <input type="file" id="manualPhotoInGallery" accept="image/*" class="hidden">
                 </label>
               </div>
-              <div id="manualPhotoInPreviewWrap" class="hidden flex-col items-center gap-1.5">
-                <div class="relative">
-                  <img id="manualPhotoInImg" src="" alt="Foto In" class="w-14 h-14 rounded-lg object-cover border border-white/10 cursor-pointer">
-                  <button type="button" id="removeManualPhotoInBtn" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-500" title="Hapus foto">&times;</button>
-                </div>
-                <div class="flex flex-col items-center gap-1 text-[10px] font-semibold w-full">
-                  <label for="manualPhotoInCamera" class="text-gold hover:text-gold-light cursor-pointer">Kamera</label>
-                  <label for="manualPhotoInGallery" class="text-neutral-300 hover:text-white cursor-pointer">Galeri</label>
-                </div>
+              <div id="manualPhotoInPreviewWrap" class="hidden items-center justify-between bg-surface border border-white/10 rounded-lg p-1.5">
+                <img id="manualPhotoInImg" src="" alt="In" class="w-8 h-8 rounded object-cover cursor-pointer">
+                <button type="button" id="removeManualPhotoInBtn" class="text-red-400 text-sm font-bold px-1">&times;</button>
               </div>
             </div>
-
-            <!-- Manual Tap Out Photo -->
-            <div class="rounded-xl bg-card border border-white/10 p-2 space-y-1.5">
-              <p class="text-[10px] font-semibold text-neutral-400 text-center uppercase tracking-wider">Foto Tap Out</p>
-              <input type="file" id="manualPhotoOutCamera" accept="image/*" capture="environment" class="hidden">
-              <input type="file" id="manualPhotoOutGallery" accept="image/*" class="hidden">
+            <div class="rounded-xl bg-card border border-white/10 p-2.5 space-y-2">
+              <span class="block text-[10px] font-semibold text-neutral-300">Foto Tap Out</span>
               <div id="manualPhotoOutEmpty" class="flex flex-col gap-1.5">
-                <label for="manualPhotoOutCamera" class="w-full py-2 px-2 rounded-lg bg-surface border border-gold/40 hover:bg-gold/20 text-[10px] font-semibold text-gold flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <label class="w-full py-2 rounded-lg bg-surface border border-gold text-[10px] font-semibold text-gold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-gold-soft transition-colors">
+                  <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                     <circle cx="12" cy="13" r="3"></circle>
                   </svg>
                   <span>Kamera</span>
+                  <input type="file" id="manualPhotoOutCamera" accept="image/*" capture="environment" class="hidden">
                 </label>
-                <label for="manualPhotoOutGallery" class="w-full py-2 px-2 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-neutral-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <label class="w-full py-2 rounded-lg bg-surface border border-white/10 text-[10px] font-medium text-neutral-300 flex items-center justify-center gap-1.5 cursor-pointer hover:border-gold transition-colors">
+                  <svg class="w-3.5 h-3.5 text-neutral-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                   </svg>
                   <span>Galeri</span>
+                  <input type="file" id="manualPhotoOutGallery" accept="image/*" class="hidden">
                 </label>
               </div>
-              <div id="manualPhotoOutPreviewWrap" class="hidden flex-col items-center gap-1.5">
-                <div class="relative">
-                  <img id="manualPhotoOutImg" src="" alt="Foto Out" class="w-14 h-14 rounded-lg object-cover border border-white/10 cursor-pointer">
-                  <button type="button" id="removeManualPhotoOutBtn" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-500" title="Hapus foto">&times;</button>
-                </div>
-                <div class="flex flex-col items-center gap-1 text-[10px] font-semibold w-full">
-                  <label for="manualPhotoOutCamera" class="text-gold hover:text-gold-light cursor-pointer">Kamera</label>
-                  <label for="manualPhotoOutGallery" class="text-neutral-300 hover:text-white cursor-pointer">Galeri</label>
-                </div>
+              <div id="manualPhotoOutPreviewWrap" class="hidden items-center justify-between bg-surface border border-white/10 rounded-lg p-1.5">
+                <img id="manualPhotoOutImg" src="" alt="Out" class="w-8 h-8 rounded object-cover cursor-pointer">
+                <button type="button" id="removeManualPhotoOutBtn" class="text-red-400 text-sm font-bold px-1">&times;</button>
               </div>
             </div>
           </div>
         </div>
-
-        <div class="pt-2 flex gap-2">
+        <div class="flex gap-2 pt-2">
           <button type="button" id="cancelManualBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light">Simpan</button>
         </div>
@@ -744,11 +762,8 @@
         </button>
       </div>
       <form id="employeeIdForm" class="space-y-3">
-        <div>
-          <label for="employeeIdInput" class="block text-xs text-neutral-400 mb-1">Masukkan Nomor ID Karyawan</label>
-          <input type="text" id="employeeIdInput" placeholder="Contoh: 67000000" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
-        </div>
-        <div class="pt-1 flex gap-2">
+        <input type="text" id="employeeIdInput" placeholder="Contoh: 67000000" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        <div class="flex gap-2 pt-1">
           <button type="button" id="cancelEmployeeIdBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light">Simpan</button>
         </div>
@@ -756,21 +771,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL KONFIRMASI ==================== -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
-      <div class="space-y-1.5">
-        <h3 id="confirmTitle" class="text-base font-bold text-white">Konfirmasi</h3>
-        <p id="confirmMessage" class="text-xs text-neutral-300 leading-relaxed">Apakah kamu yakin?</p>
-      </div>
-      <div class="flex gap-2 pt-1">
-        <button type="button" id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
-        <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-500">Hapus</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL TAMBAH / EDIT SHIFT ==================== -->
+  <!-- ==================== MODAL TAMBAH / EDIT MASTER SHIFT ==================== -->
   <div id="shiftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-white/5 pb-3">
@@ -785,7 +786,7 @@
         <input type="hidden" id="editShiftId" value="">
         <div>
           <label class="block text-xs text-neutral-400 mb-1">Nama Shift</label>
-          <input type="text" id="shiftNameInput" placeholder="Contoh: Shift Pagi" required class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+          <input type="text" id="shiftNameInput" required placeholder="Contoh: Shift 1" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -806,6 +807,20 @@
           <button type="submit" id="shiftSubmitBtn" class="flex-1 py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light">Simpan</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirmTitle" class="text-base font-bold text-white">Konfirmasi</h3>
+        <p id="confirmMessage" class="text-xs text-neutral-300 leading-relaxed">-</p>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
+        <button type="button" id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-500">Hapus</button>
+      </div>
     </div>
   </div>
 
@@ -875,6 +890,9 @@
             tunjanganTetap: 0,
             tunjanganTidakTetap: 0,
             ptkpStatus: 'TK/0',
+            bpjsTkEnabled: true,
+            bpjsKesEnabled: true,
+            pph21Enabled: true,
             hariKerja: 5,
             cutoffDate: 15
           },
@@ -1134,12 +1152,15 @@
       }
 
       function calculateDeductions(gajiPokok, grossIncome) {
-        const jht = Math.round(gajiPokok * 0.02);
-        const jp = Math.round(gajiPokok * 0.01);
+        const bpjsTkOn = state.settings.bpjsTkEnabled !== false;
+        const bpjsKesOn = state.settings.bpjsKesEnabled !== false;
+        const pph21On = state.settings.pph21Enabled !== false;
+        const jht = bpjsTkOn ? Math.round(gajiPokok * 0.02) : 0;
+        const jp = bpjsTkOn ? Math.round(gajiPokok * 0.01) : 0;
         const bpjsTkTotal = jht + jp;
-        const bpjsKes = Math.round(gajiPokok * 0.01);
-        const terRate = getTerRateByPtkp(grossIncome, state.settings.ptkpStatus || 'TK/0');
-        const pph21 = Math.round(grossIncome * terRate);
+        const bpjsKes = bpjsKesOn ? Math.round(gajiPokok * 0.01) : 0;
+        const terRate = pph21On ? getTerRateByPtkp(grossIncome, state.settings.ptkpStatus || 'TK/0') : 0;
+        const pph21 = pph21On ? Math.round(grossIncome * terRate) : 0;
         const totalDeduction = bpjsTkTotal + bpjsKes + pph21;
         return { jht, jp, bpjsTkTotal, bpjsKes, terRate, pph21, totalDeduction };
       }
@@ -1171,8 +1192,18 @@
       function getAutoOvertimeFlags(tapInIso, tapOutIso, shift, isHoliday) {
         const tapIn = new Date(tapInIso);
         const tapOut = new Date(tapOutIso);
-        if (isHoliday || isNaN(tapIn.getTime()) || isNaN(tapOut.getTime()) || tapOut <= tapIn) {
-          return { earlyIn: false, lateOut: false, break30: false };
+        if (isNaN(tapIn.getTime()) || isNaN(tapOut.getTime()) || tapOut <= tapIn) {
+          return { earlyIn: false, lateOut: false, break30: false, breakMinutes: 0 };
+        }
+        // Cegah false-positive lembur jika durasi kerja aktual < 1 jam (mis. salah tap in lalu langsung tap out)
+        const sessionDurationMin = Math.floor((tapOut - tapIn) / 60000);
+        if (sessionDurationMin < 60) {
+          return { earlyIn: false, lateOut: false, break30: false, breakMinutes: 0 };
+        }
+        // Khusus Hari Libur / Akhir Pekan: jika durasi >= 9 jam (540 mnt), otomatis aktifkan istirahat 60 mnt
+        if (isHoliday) {
+          const breakMinutes = sessionDurationMin >= 540 ? 60 : 0;
+          return { earlyIn: false, lateOut: false, break30: false, breakMinutes };
         }
         const { shiftStart, shiftEnd } = getShiftBounds(tapIn, shift);
         const earlyDiffMin = Math.floor((shiftStart - tapIn) / 60000);
@@ -1180,8 +1211,10 @@
         const earlyIn = earlyDiffMin >= 60;
         const lateOut = lateDiffMin >= 60;
         const fridayS1 = isFridayShift1(tapIn, shift);
-        const break30 = !fridayS1;
-        return { earlyIn, lateOut, break30 };
+        // Hanya auto-ON istirahat 30 mnt jika memang ada lembur (earlyIn atau lateOut) dan bukan Jumat Shift 1
+        const hasOvertime = earlyIn || lateOut;
+        const break30 = hasOvertime && !fridayS1;
+        return { earlyIn, lateOut, break30, breakMinutes: break30 ? 30 : 0 };
       }
 
       function calculateOvertimeMinutes(tapInIso, tapOutIso, shift, isHoliday, opts) {
@@ -1189,9 +1222,13 @@
         const tapOut = new Date(tapOutIso);
         if (isNaN(tapIn.getTime()) || isNaN(tapOut.getTime()) || tapOut <= tapIn) return 0;
 
+        const sessionDurationMin = Math.floor((tapOut - tapIn) / 60000);
         if (isHoliday) {
           return Math.max(0, Math.round((tapOut - tapIn) / 60000));
         }
+
+        // Jika total durasi dari Tap In ke Tap Out kurang dari 1 jam, lembur = 0 menit
+        if (sessionDurationMin < 60) return 0;
 
         const { shiftStart, shiftEnd } = getShiftBounds(tapIn, shift);
 
@@ -1356,7 +1393,7 @@
             earlyIn: autoFlags.earlyIn,
             lateOut: autoFlags.lateOut,
             break30: autoFlags.break30,
-            breakMinutes: autoFlags.break30 ? 30 : 0,
+            breakMinutes: autoFlags.breakMinutes,
             overtimeMinutes: otMin,
             photoIn: state.activeSession.photoIn || null,
             photoOut: pendingPhotoDataUrl || null
@@ -1816,6 +1853,9 @@
         document.getElementById('settingTunjangan').value = formatThousands(state.settings.tunjanganTetap);
         document.getElementById('settingTunjanganTidakTetap').value = formatThousands(state.settings.tunjanganTidakTetap);
         document.getElementById('settingPtkpStatus').value = state.settings.ptkpStatus || 'TK/0';
+        document.getElementById('settingBpjsTkEnabled').checked = state.settings.bpjsTkEnabled !== false;
+        document.getElementById('settingBpjsKesEnabled').checked = state.settings.bpjsKesEnabled !== false;
+        document.getElementById('settingPph21Enabled').checked = state.settings.pph21Enabled !== false;
         document.getElementById('settingHariKerja').value = String(state.settings.hariKerja || 5);
         document.getElementById('settingCutoff').value = String(state.settings.cutoffDate || 15);
         updateHourlyRatePreview();
@@ -1916,24 +1956,44 @@
       }
 
       function applyManualShiftDefaults(shiftId) {
+        if (shiftId === '__manual__') return;
         const shift = state.shifts.find(s => s.id === shiftId) || state.shifts[0];
         if (!shift) return;
         document.getElementById('manualTapIn').value = shift.start || '08:00';
         document.getElementById('manualTapOut').value = shift.end || '17:00';
       }
 
+      function toggleManualCustomShiftUI(show) {
+        const wrap = document.getElementById('manualCustomShiftWrap');
+        if (!wrap) return;
+        wrap.classList.toggle('hidden', !show);
+      }
+
       function openManualModal(editLog) {
         const modal = document.getElementById('manualModal');
         const shiftSelect = document.getElementById('manualShift');
-        shiftSelect.innerHTML = state.shifts.map(s =>
-          '<option value="' + s.id + '">' + escapeHtml(s.name) + ' • ' + s.start + '–' + s.end + '</option>'
-        ).join('');
+        shiftSelect.innerHTML =
+          state.shifts.map(s =>
+            '<option value="' + s.id + '">' + escapeHtml(s.name) + ' • ' + s.start + '–' + s.end + '</option>'
+          ).join('') +
+          '<option value="__manual__">Isi Shift Manual...</option>';
 
         if (editLog) {
           document.getElementById('manualModalTitle').textContent = 'Edit Riwayat Lembur';
           document.getElementById('editLogId').value = editLog.id;
           document.getElementById('manualDate').value = editLog.date;
-          shiftSelect.value = editLog.shiftId || state.shifts[0].id;
+          const existsInMaster = state.shifts.some(s => s.id === editLog.shiftId);
+          if (existsInMaster) {
+            shiftSelect.value = editLog.shiftId;
+            toggleManualCustomShiftUI(false);
+          } else {
+            shiftSelect.value = '__manual__';
+            toggleManualCustomShiftUI(true);
+            document.getElementById('manualCustomShiftName').value = editLog.shiftName || 'Shift Manual';
+            document.getElementById('manualCustomShiftStart').value = editLog.shiftStart || '08:00';
+            document.getElementById('manualCustomShiftEnd').value = editLog.shiftEnd || '17:00';
+            document.getElementById('manualCustomShiftOvernight').checked = !!editLog.shiftOvernight;
+          }
           document.getElementById('manualTapIn').value = formatTimeHHMM(editLog.tapInIso);
           document.getElementById('manualTapOut').value = formatTimeHHMM(editLog.tapOutIso);
           document.getElementById('manualIsHoliday').checked = !!editLog.isHoliday;
@@ -1948,6 +2008,11 @@
           document.getElementById('editLogId').value = '';
           document.getElementById('manualDate').value = toLocalDateStr(new Date());
           shiftSelect.value = state.selectedShiftId || state.shifts[0].id;
+          toggleManualCustomShiftUI(false);
+          document.getElementById('manualCustomShiftName').value = '';
+          document.getElementById('manualCustomShiftStart').value = '';
+          document.getElementById('manualCustomShiftEnd').value = '';
+          document.getElementById('manualCustomShiftOvernight').checked = false;
           applyManualShiftDefaults(shiftSelect.value);
           document.getElementById('manualIsHoliday').checked = false;
           document.getElementById('manualNote').value = '';
@@ -1987,6 +2052,9 @@
         const tt = parseCurrencyInput(document.getElementById('settingTunjangan').value);
         const ttt = parseCurrencyInput(document.getElementById('settingTunjanganTidakTetap').value);
         const ptkp = document.getElementById('settingPtkpStatus').value || 'TK/0';
+        const bpjsTkOn = document.getElementById('settingBpjsTkEnabled').checked;
+        const bpjsKesOn = document.getElementById('settingBpjsKesEnabled').checked;
+        const pph21On = document.getElementById('settingPph21Enabled').checked;
         const hk = Number(document.getElementById('settingHariKerja').value) || 5;
         const cut = Math.min(28, Math.max(1, Number(document.getElementById('settingCutoff').value) || 15));
 
@@ -1996,6 +2064,9 @@
           tt !== (Number(state.settings.tunjanganTetap) || 0) ||
           ttt !== (Number(state.settings.tunjanganTidakTetap) || 0) ||
           ptkp !== (state.settings.ptkpStatus || 'TK/0') ||
+          bpjsTkOn !== (state.settings.bpjsTkEnabled !== false) ||
+          bpjsKesOn !== (state.settings.bpjsKesEnabled !== false) ||
+          pph21On !== (state.settings.pph21Enabled !== false) ||
           hk !== (Number(state.settings.hariKerja) || 5) ||
           cut !== (Number(state.settings.cutoffDate) || 15)
         );
@@ -2007,6 +2078,9 @@
         state.settings.tunjanganTetap = parseCurrencyInput(document.getElementById('settingTunjangan').value);
         state.settings.tunjanganTidakTetap = parseCurrencyInput(document.getElementById('settingTunjanganTidakTetap').value);
         state.settings.ptkpStatus = document.getElementById('settingPtkpStatus').value || 'TK/0';
+        state.settings.bpjsTkEnabled = document.getElementById('settingBpjsTkEnabled').checked;
+        state.settings.bpjsKesEnabled = document.getElementById('settingBpjsKesEnabled').checked;
+        state.settings.pph21Enabled = document.getElementById('settingPph21Enabled').checked;
         state.settings.hariKerja = Number(document.getElementById('settingHariKerja').value) || 5;
         state.settings.cutoffDate = Math.min(28, Math.max(1, Number(document.getElementById('settingCutoff').value) || 15));
         saveState();
@@ -2251,8 +2325,10 @@
 
         // Update default Tap In/Out time when changing shift in Manual Entry (new entry only)
         document.getElementById('manualShift').addEventListener('change', (e) => {
-          if (!document.getElementById('editLogId').value) {
-            applyManualShiftDefaults(e.target.value);
+          const val = e.target.value;
+          toggleManualCustomShiftUI(val === '__manual__');
+          if (val !== '__manual__' && !document.getElementById('editLogId').value) {
+            applyManualShiftDefaults(val);
           }
         });
 
@@ -2310,7 +2386,22 @@
           const breakMinsVal = Math.max(0, Number(document.getElementById('manualBreakMinutes').value) || 0);
           const totalBreakMinutes = Math.round(breakHoursVal * 60 + breakMinsVal);
 
-          const shift = state.shifts.find(s => s.id === shiftId) || state.shifts[0];
+          let shift;
+          if (shiftId === '__manual__') {
+            const cName = document.getElementById('manualCustomShiftName').value.trim() || 'Shift Manual';
+            const cStart = document.getElementById('manualCustomShiftStart').value || inStr || '08:00';
+            const cEnd = document.getElementById('manualCustomShiftEnd').value || outStr || '17:00';
+            const cOvernight = document.getElementById('manualCustomShiftOvernight').checked;
+            shift = {
+              id: 'manual_' + Date.now(),
+              name: cName,
+              start: cStart,
+              end: cEnd,
+              overnight: cOvernight
+            };
+          } else {
+            shift = state.shifts.find(s => s.id === shiftId) || state.shifts[0];
+          }
           const dp = dateStr.split('-').map(Number);
           const ip = inStr.split(':').map(Number);
           const op = outStr.split(':').map(Number);
@@ -2321,6 +2412,9 @@
           if (editId) {
             const log = state.logs.find(l => l.id === editId);
             if (log) {
+              const autoFlags = getAutoOvertimeFlags(tapInDate.toISOString(), tapOutDate.toISOString(), shift, isHoliday);
+              const hasManualBreakInput = document.getElementById('manualBreakHours').value !== '' || document.getElementById('manualBreakMinutes').value !== '';
+              const finalBreakMinutes = hasManualBreakInput ? totalBreakMinutes : autoFlags.breakMinutes;
               log.date = dateStr;
               log.shiftId = shift.id;
               log.shiftName = shift.name;
@@ -2331,8 +2425,8 @@
               log.tapOutIso = tapOutDate.toISOString();
               log.isHoliday = isHoliday;
               log.note = note;
-              log.breakMinutes = totalBreakMinutes;
-              log.break30 = totalBreakMinutes === 30;
+              log.breakMinutes = finalBreakMinutes;
+              log.break30 = finalBreakMinutes === 30;
               log.photoIn = manualPhotoInDataUrl || null;
               log.photoOut = manualPhotoOutDataUrl || null;
               recomputeLogOvertime(log);
@@ -2340,7 +2434,7 @@
           } else {
             const autoFlags = getAutoOvertimeFlags(tapInDate.toISOString(), tapOutDate.toISOString(), shift, isHoliday);
             const hasManualBreakInput = document.getElementById('manualBreakHours').value !== '' || document.getElementById('manualBreakMinutes').value !== '';
-            const finalBreakMinutes = hasManualBreakInput ? totalBreakMinutes : (autoFlags.break30 ? 30 : 0);
+            const finalBreakMinutes = hasManualBreakInput ? totalBreakMinutes : autoFlags.breakMinutes;
             const newLog = {
               id: 'log_' + Date.now(),
               date: dateStr,
@@ -2471,7 +2565,7 @@
         ['settingEmployeeId', 'settingCutoff'].forEach(id => {
           document.getElementById(id).addEventListener('input', updateSaveSettingsBtnState);
         });
-        ['settingPtkpStatus', 'settingHariKerja'].forEach(id => {
+        ['settingPtkpStatus', 'settingBpjsTkEnabled', 'settingBpjsKesEnabled', 'settingPph21Enabled', 'settingHariKerja'].forEach(id => {
           document.getElementById(id).addEventListener('change', updateSaveSettingsBtnState);
         });
 
