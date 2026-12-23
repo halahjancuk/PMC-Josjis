@@ -73,6 +73,10 @@
 
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
+    /* System Bars Color Scheme Sync */
+    html.dark { color-scheme: dark; }
+    html.light { color-scheme: light; }
+
     /* Light Mode Overrides */
     html.light body,
     html.light .bg-obsidian,
@@ -1154,7 +1158,7 @@
           sun.classList.remove('hidden');
           moon.classList.add('hidden');
           if (label) label.textContent = 'Light Mode';
-          if (themeMeta) themeMeta.setAttribute('content', '#0070d2');
+          if (themeMeta) themeMeta.setAttribute('content', '#ffffff');
         } else {
           html.classList.remove('light');
           html.classList.add('dark');
