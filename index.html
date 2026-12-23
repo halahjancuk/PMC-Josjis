@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="pmc.png">
 
   <!-- Inline Web App Manifest -->
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22PMC-ESS%20Josjis%22%2C%22short_name%22%3A%22PMC-ESS%20Josjis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0d%22%2C%22theme_color%22%3A%22%230070d2%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22pmc.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22pmc.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22PMC-ESS%20Josjis%22%2C%22short_name%22%3A%22PMC-ESS%20Josjis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0d%22%2C%22theme_color%22%3A%22%230d0d0d%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22pmc.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22pmc.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1144,18 +1144,21 @@
         const sun = document.getElementById('themeIconSun');
         const moon = document.getElementById('themeIconMoon');
         const label = document.getElementById('settingsThemeLabel');
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (state.theme === 'light') {
           html.classList.remove('dark');
           html.classList.add('light');
           sun.classList.remove('hidden');
           moon.classList.add('hidden');
           if (label) label.textContent = 'Light Mode';
+          if (metaTheme) metaTheme.setAttribute('content', '#0070d2');
         } else {
           html.classList.remove('light');
           html.classList.add('dark');
           sun.classList.add('hidden');
           moon.classList.remove('hidden');
           if (label) label.textContent = 'Dark Mode';
+          if (metaTheme) metaTheme.setAttribute('content', '#0d0d0d');
         }
       }
 
