@@ -706,6 +706,7 @@
       let manualPhotoOutDataUrl = null;
       let toastTimer = null;
       let confirmCallback = null;
+      let isClosingFromPopstate = false;
 
       function getDefaultState() {
         return {
@@ -1096,12 +1097,17 @@
         } else {
           actions.classList.add('hidden');
         }
+        if (modal.classList.contains('hidden')) {
+          history.pushState({ photoPreviewOpen: true }, '');
+        }
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
 
       function closePhotoPreview(keepPending) {
         const modal = document.getElementById('photoPreviewModal');
+        if (modal.classList.contains('hidden')) return;
+
         const actions = document.getElementById('photoPreviewConfirmActions');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
@@ -1109,6 +1115,10 @@
         document.getElementById('photoPreviewFullImg').src = '';
         if (!keepPending && pendingPhotoDataUrl) {
           clearPendingPhoto();
+        }
+
+        if (!isClosingFromPopstate && history.state && history.state.photoPreviewOpen) {
+          history.back();
         }
       }
 
@@ -1727,6 +1737,14 @@
         });
         document.getElementById('photoPreviewModal').addEventListener('click', (e) => {
           if (e.target.id === 'photoPreviewModal') closePhotoPreview(false);
+        });
+        window.addEventListener('popstate', () => {
+          const modal = document.getElementById('photoPreviewModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            isClosingFromPopstate = true;
+            closePhotoPreview(false);
+            isClosingFromPopstate = false;
+          }
         });
 
         // History Navigation & Actions
