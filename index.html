@@ -77,6 +77,34 @@
     html.dark { color-scheme: dark; }
     html.light { color-scheme: light; }
 
+    /* Custom adaptive checkbox for Holiday / Day Off logs */
+    .holiday-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: transparent;
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      border-radius: 0.25rem;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+    }
+    .holiday-checkbox:checked {
+      background-color: #d4af37;
+      border-color: #d4af37;
+    }
+    .holiday-checkbox:checked::after {
+      content: '';
+      width: 0.35rem;
+      height: 0.55rem;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+    html.light .holiday-checkbox:checked::after {
+      border-right-color: #0f172a;
+      border-bottom-color: #0f172a;
+    }
+
     /* Dynamic Gold Accent when Hari Libur / Akhir Pekan toggle is ON */
     html.holiday-gold .text-gold { color: #d4af37 !important; }
     html.holiday-gold .text-gold-light { color: #f5d76e !important; }
@@ -88,24 +116,20 @@
     html.holiday-gold .border-gold\/50,
     html.holiday-gold .border-gold-dark { border-color: rgba(212, 175, 55, 0.55) !important; }
     html.holiday-gold .accent-gold { accent-color: #d4af37 !important; }
-    html.holiday-gold .peer:checked ~ div.peer-checked\:bg-gold { background-color: #d4af37 !important; }
-    html.holiday-gold .gold-glow { box-shadow: 0 0 28px rgba(212, 175, 55, 0.35) !important; }
-    html.holiday-gold .danger-glow { box-shadow: 0 0 28px rgba(124, 77, 0, 0.45) !important; }
+    html.holiday-gold .gold-glow { box-shadow: 0 0 28px rgba(212, 175, 55, 0.32) !important; }
+    html.holiday-gold .peer:checked ~ div { background-color: #d4af37 !important; }
+    html.holiday-gold #employeeIdBtn { background-color: #d4af37 !important; border-color: #b59224 !important; }
+    html.holiday-gold .cutoff-solid-card { border-color: rgba(212, 175, 55, 0.5) !important; }
+    html.light.holiday-gold .cutoff-solid-card { background-color: #b59224 !important; border-color: #8f721a !important; }
+    /* Opsi 1: Tap Out Dark Gold / Bronze when Holiday Gold mode is ON */
     html.holiday-gold #tapActionBtn.bg-red-600,
     html.holiday-gold #photoMenuBtn.bg-red-600,
     html.holiday-gold #okPhotoConfirmBtn.bg-red-600 {
       background-color: #7c4d00 !important;
       border: 1.5px solid #f5d76e !important;
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.28) !important;
       color: #ffffff !important;
     }
-    html.holiday-gold #tapActionBtn.bg-red-600:hover,
-    html.holiday-gold #photoMenuBtn.bg-red-600:hover,
-    html.holiday-gold #okPhotoConfirmBtn.bg-red-600:hover {
-      background-color: #8a5a00 !important;
-    }
-    html.holiday-gold .cutoff-solid-card { background-color: #261e07 !important; border-color: rgba(212, 175, 55, 0.5) !important; }
-    html.holiday-gold.light .cutoff-solid-card { background-color: #b8860b !important; border-color: #8c6508 !important; }
-    html.holiday-gold #employeeIdBtn { background-color: #d4af37 !important; border-color: #b8860b !important; }
 
     /* Light Mode Overrides */
     html.light body,
@@ -114,6 +138,7 @@
     html.light .bg-obsidian\/85 { background-color: rgba(255, 255, 255, 0.85) !important; }
     html.light .bg-surface { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
     html.light .bg-card { background-color: #f8fafc !important; border-color: #cbd5e1 !important; }
+    html.light .holiday-gold-border { border-color: rgba(212, 175, 55, 0.75) !important; }
     html.light .text-white { color: #0f172a !important; }
     html.light .text-neutral-200,
     html.light .text-neutral-300 { color: #334155 !important; }
@@ -139,40 +164,6 @@
     html.light #photoPreviewModal .text-white { color: #ffffff !important; }
     html.light #tapActionBtn.bg-red-600,
     html.light #photoMenuBtn.bg-red-600 { color: #ffffff !important; }
-
-    /* Holiday Gold Card Border (works in both Dark & Light mode) */
-    .holiday-gold-border { border-color: rgba(212, 175, 55, 0.65) !important; }
-    html.light .holiday-gold-border { border-color: #d4af37 !important; }
-
-    /* Theme-adaptive Gold Checkbox (white check in Dark, black check in Light) */
-    .holiday-checkbox {
-      appearance: none;
-      -webkit-appearance: none;
-      background-color: transparent;
-      border: 1.5px solid #525252;
-      border-radius: 0.25rem;
-      position: relative;
-      cursor: pointer;
-    }
-    html.light .holiday-checkbox { border-color: #94a3b8; }
-    .holiday-checkbox:checked {
-      background-color: #d4af37;
-      border-color: #d4af37;
-    }
-    .holiday-checkbox:checked::after {
-      content: '';
-      position: absolute;
-      left: 4px;
-      top: 1px;
-      width: 4px;
-      height: 8px;
-      border: solid #ffffff;
-      border-width: 0 2px 2px 0;
-      transform: rotate(45deg);
-    }
-    html.light .holiday-checkbox:checked::after {
-      border-color: #0f172a;
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center selection:bg-gold selection:text-white">
@@ -961,8 +952,9 @@
             cutoffDate: 15
           },
           shifts: [
-            { id: 'shift_1', name: 'Shift 1', start: '08:00', end: '17:00', overnight: false },
-            { id: 'shift_2', name: 'Shift 2', start: '20:00', end: '05:00', overnight: true }
+            { id: 'shift_1', name: 'Shift 1', start: '08:00', end: '17:00', overnight: false, workDays: 5 },
+            { id: 'shift_2', name: 'Shift 2', start: '20:00', end: '05:00', overnight: true, workDays: 5 },
+            { id: 'shift_6d_1', name: 'Shift 1', start: '07:00', end: '15:00', overnight: false, workDays: 6 }
           ],
           selectedShiftId: 'shift_1',
           disposableShift: null,
@@ -1009,12 +1001,18 @@
         const saved = safeGetStorage();
         const def = getDefaultState();
         if (!saved || typeof saved !== 'object') return def;
+        let shifts = Array.isArray(saved.shifts) && saved.shifts.length
+          ? saved.shifts.map(s => Object.assign({ workDays: 5 }, s))
+          : def.shifts;
+        if (!shifts.some(s => Number(s.workDays) === 6)) {
+          shifts.push({ id: 'shift_6d_1', name: 'Shift 1', start: '07:00', end: '15:00', overnight: false, workDays: 6 });
+        }
         return {
           theme: saved.theme || def.theme,
           employeeId: typeof saved.employeeId === 'string' ? saved.employeeId : '',
           settings: Object.assign({}, def.settings, saved.settings || {}),
-          shifts: Array.isArray(saved.shifts) && saved.shifts.length ? saved.shifts : def.shifts,
-          selectedShiftId: saved.selectedShiftId || (saved.shifts && saved.shifts[0] ? saved.shifts[0].id : 'shift_1'),
+          shifts,
+          selectedShiftId: saved.selectedShiftId || (shifts[0] ? shifts[0].id : 'shift_1'),
           disposableShift: saved.disposableShift || null,
           activeSession: saved.activeSession || null,
           logs: Array.isArray(saved.logs) ? saved.logs : []
@@ -1464,6 +1462,7 @@
           clearPendingPhoto();
           document.getElementById('sessionNote').value = '';
           document.getElementById('isHolidayToggle').checked = false;
+          applyHolidayGoldAccent();
           saveState();
           renderAll();
           showToast(isHoliday ? 'Tap Out! Lembur libur: ' + formatDurationHM(otMin) : 'Tap Out berhasil disimpan ke Riwayat.');
@@ -1582,16 +1581,16 @@
         }
       }
 
+      function applyHolidayGoldAccent() {
+        const toggle = document.getElementById('isHolidayToggle');
+        const isHolidayOn = !!(toggle && toggle.checked);
+        document.documentElement.classList.toggle('holiday-gold', isHolidayOn);
+      }
+
       function toggleTheme() {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveState();
         applyTheme();
-      }
-
-      function applyHolidayGoldAccent() {
-        const toggle = document.getElementById('isHolidayToggle');
-        const isOn = !!(toggle && toggle.checked);
-        document.documentElement.classList.toggle('holiday-gold', isOn);
       }
 
       function renderHeader() {
@@ -1601,9 +1600,17 @@
       // =======================================================================
       // 7. RENDERING: HOME, RIWAYAT, PENGATURAN
       // =======================================================================
+      function getShiftsForActiveWorkDays(overrideDays) {
+        const daysSource = overrideDays !== undefined ? overrideDays : state.settings.hariKerja;
+        const activeDays = Number(daysSource) === 6 ? 6 : 5;
+        const filtered = state.shifts.filter(s => (Number(s.workDays) === 6 ? 6 : 5) === activeDays);
+        return filtered.length ? filtered : state.shifts;
+      }
+
       function getSelectedShift() {
         if (state.disposableShift) return state.disposableShift;
-        return state.shifts.find(s => s.id === state.selectedShiftId) || state.shifts[0];
+        const activeShifts = getShiftsForActiveWorkDays();
+        return activeShifts.find(s => s.id === state.selectedShiftId) || activeShifts[0];
       }
 
       function escapeHtml(str) {
@@ -1657,8 +1664,12 @@
 
         renderRincian(range.label, gajiPokok, tunjTetap, tunjTidakTetap, totalOtMin, totalOtPaidHours, totalOtPay, totalIncome, ded, takeHomePay);
 
+        const activeShifts = getShiftsForActiveWorkDays();
+        if (!activeShifts.some(s => s.id === state.selectedShiftId) && activeShifts[0]) {
+          state.selectedShiftId = activeShifts[0].id;
+        }
         const select = document.getElementById('activeShiftSelect');
-        select.innerHTML = state.shifts.map(s =>
+        select.innerHTML = activeShifts.map(s =>
           '<option value="' + s.id + '"' + (s.id === state.selectedShiftId ? ' selected' : '') + '>' +
           escapeHtml(s.name) + ' • ' + s.start + '–' + s.end + '</option>'
         ).join('');
@@ -1716,8 +1727,8 @@
           tapText.textContent = 'TAP IN';
         }
 
-        renderPendingPhotoPreview();
         applyHolidayGoldAccent();
+        renderPendingPhotoPreview();
       }
 
       function renderHistory() {
@@ -1772,12 +1783,12 @@
             }
 
             activeCardHtml =
-              '<div class="rounded-2xl bg-card border border-gold/50 p-4 space-y-2.5">' +
+              '<div class="rounded-2xl bg-card border ' + (state.activeSession.isHoliday ? 'holiday-gold-border border-[#d4af37]/60' : 'border-gold/50') + ' p-4 space-y-2.5">' +
                 '<div class="flex items-start justify-between gap-2">' +
                   '<div>' +
                     '<div class="flex items-center gap-2 flex-wrap">' +
-                      '<span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-soft text-gold border border-gold/30">' +
-                        '<span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>' +
+                      '<span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ' + (state.activeSession.isHoliday ? 'bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/40' : 'bg-gold-soft text-gold border border-gold/30') + '">' +
+                        '<span class="w-1.5 h-1.5 rounded-full ' + (state.activeSession.isHoliday ? 'bg-[#d4af37]' : 'bg-gold') + ' animate-pulse"></span>' +
                         'Sedang Bekerja' +
                       '</span>' +
                       holidayBadge +
@@ -1787,7 +1798,7 @@
                   '</div>' +
                   '<div class="text-right shrink-0">' +
                     '<p class="text-[10px] text-neutral-400">Durasi</p>' +
-                    '<p id="historyRunningDuration" class="text-base font-extrabold text-gold tabular-nums mt-0.5">' + liveDurText + '</p>' +
+                    '<p id="historyRunningDuration" class="text-base font-extrabold ' + (state.activeSession.isHoliday ? 'text-[#d4af37]' : 'text-gold') + ' tabular-nums mt-0.5">' + liveDurText + '</p>' +
                   '</div>' +
                 '</div>' +
                 (state.activeSession.note ? '<p class="text-[11px] text-neutral-300 bg-surface rounded-lg px-2.5 py-1.5 border border-white/5">' + escapeHtml(state.activeSession.note) + '</p>' : '') +
@@ -1812,23 +1823,20 @@
           const pay = calculateOvertimePay(effMin, !!log.isHoliday);
           const inTime = formatTimeHHMM(log.tapInIso);
           const outTime = formatTimeHHMM(log.tapOutIso);
-          const holidayBadge = log.isHoliday
+          const isHol = !!log.isHoliday;
+          const holidayBadge = isHol
             ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Day Off</span>'
             : '';
-          // [BEFORE] Pill istirahat 1 kotak menyatu:
-          // const pillCls = (val) => breakMin === val
-          //   ? 'bg-gold text-white border-gold font-bold'
-          //   : 'bg-card text-neutral-400 border-white/10 hover:text-white';
-          const pillCls = (val) => breakMin === val
-            ? (log.isHoliday
+          const payCls = isHol ? 'text-[#d4af37]' : 'text-gold';
+          const chkCls = isHol ? 'w-3.5 h-3.5 holiday-checkbox' : 'w-3.5 h-3.5 rounded accent-gold';
+          const pillCls = (val) => {
+            if (breakMin === val) {
+              return isHol
                 ? 'bg-[#d4af37] text-white border-[#d4af37] font-bold'
-                : 'bg-gold text-white border-gold font-bold')
-            : 'bg-card text-neutral-400 border-white/10 hover:text-white';
-          const payTextCls = log.isHoliday ? 'text-[#d4af37]' : 'text-gold';
-          const checkboxAccentCls = log.isHoliday ? 'holiday-checkbox' : 'accent-gold';
-          const customBreakBadgeCls = log.isHoliday
-            ? 'bg-[#d4af37]/15 text-[#d4af37] border-[#d4af37]/40'
-            : 'bg-gold-soft text-gold border-gold/30';
+                : 'bg-gold text-white border-gold font-bold';
+            }
+            return 'bg-card text-neutral-400 border-white/10 hover:text-white';
+          };
 
           let photosHtml = '';
           if (log.photoIn || log.photoOut) {
@@ -1849,7 +1857,7 @@
           }
 
           return (
-            '<div class="rounded-2xl bg-surface border ' + (log.isHoliday ? 'holiday-gold-border' : 'border-white/5') + ' p-4 space-y-2.5">' +
+            '<div class="rounded-2xl bg-surface border ' + (isHol ? 'holiday-gold-border border-[#d4af37]/60' : 'border-white/5') + ' p-4 space-y-2.5">' +
               '<div class="flex items-start justify-between gap-2">' +
                 '<div>' +
                   '<div class="flex items-center gap-2 flex-wrap">' +
@@ -1859,7 +1867,7 @@
                   '<p class="text-[11px] text-neutral-400 mt-0.5">' + escapeHtml(log.shiftName || 'Shift') + ' • ' + inTime + ' – ' + outTime + '</p>' +
                 '</div>' +
                 '<div class="text-right shrink-0">' +
-                  '<p class="text-sm font-extrabold ' + payTextCls + '">' + formatRupiah(pay) + '</p>' +
+                  '<p class="text-sm font-extrabold ' + payCls + '">' + formatRupiah(pay) + '</p>' +
                   '<p class="text-[11px] text-neutral-400">' + formatDurationHM(effMin) + '</p>' +
                 '</div>' +
               '</div>' +
@@ -1871,30 +1879,30 @@
               '<div class="pt-2 border-t border-white/5 space-y-2">' +
                 '<div class="flex flex-col gap-1.5">' +
                   '<label class="flex items-center gap-2 text-[11px] text-neutral-300 cursor-pointer select-none">' +
-                    '<input type="checkbox" data-action="toggle-early" data-id="' + log.id + '"' + (log.earlyIn ? ' checked' : '') + ' class="w-3.5 h-3.5 rounded ' + checkboxAccentCls + '">' +
+                    '<input type="checkbox" data-action="toggle-early" data-id="' + log.id + '"' + (log.earlyIn ? ' checked' : '') + ' class="' + chkCls + '">' +
                     '<span>Early In (lembur di awal)</span>' +
                   '</label>' +
                   '<label class="flex items-center gap-2 text-[11px] text-neutral-300 cursor-pointer select-none">' +
-                    '<input type="checkbox" data-action="toggle-late" data-id="' + log.id + '"' + (log.lateOut ? ' checked' : '') + ' class="w-3.5 h-3.5 rounded ' + checkboxAccentCls + '">' +
+                    '<input type="checkbox" data-action="toggle-late" data-id="' + log.id + '"' + (log.lateOut ? ' checked' : '') + ' class="' + chkCls + '">' +
                     '<span>Late Out (lembur di akhir)</span>' +
                   '</label>' +
                 '</div>' +
                 '<div class="flex items-center justify-between pt-1">' +
                   '<div class="flex items-center gap-1.5 flex-wrap">' +
                     '<span class="text-[11px] text-neutral-400">Istirahat:</span>' +
-                    /* [BEFORE] Pill istirahat 1 kotak menyatu:
+                    /* [BEFORE] Versi 1 kotak menyatu:
                     '<div class="inline-flex items-center rounded-lg overflow-hidden border border-white/10">' +
                       '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="0" class="px-2 py-1 text-[10px] border-r border-white/10 transition-colors ' + pillCls(0) + '">0</button>' +
                       '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="30" class="px-2 py-1 text-[10px] border-r border-white/10 transition-colors ' + pillCls(30) + '">30m</button>' +
                       '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="60" class="px-2 py-1 text-[10px] transition-colors ' + pillCls(60) + '">60m</button>' +
-                    '</div>' +
+                    '</div>'
                     */
-                    '<div class="inline-flex items-center gap-1.5">' +
-                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="0" class="px-2.5 py-1 text-[10px] rounded-lg border transition-colors ' + pillCls(0) + '">0</button>' +
-                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="30" class="px-2.5 py-1 text-[10px] rounded-lg border transition-colors ' + pillCls(30) + '">30m</button>' +
-                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="60" class="px-2.5 py-1 text-[10px] rounded-lg border transition-colors ' + pillCls(60) + '">60m</button>' +
+                    '<div class="inline-flex items-center gap-1">' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="0" class="px-2 py-1 rounded-lg text-[10px] border transition-colors ' + pillCls(0) + '">0</button>' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="30" class="px-2 py-1 rounded-lg text-[10px] border transition-colors ' + pillCls(30) + '">30m</button>' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="60" class="px-2 py-1 rounded-lg text-[10px] border transition-colors ' + pillCls(60) + '">60m</button>' +
                     '</div>' +
-                    (isCustomBreak ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ' + customBreakBadgeCls + '">' + formatDurationHM(breakMin) + '</span>' : '') +
+                    (isCustomBreak ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ' + (isHol ? 'bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/40' : 'bg-gold-soft text-gold border border-gold/30') + '">' + formatDurationHM(breakMin) + '</span>' : '') +
                   '</div>' +
                   '<div class="flex items-center gap-1.5">' +
                     '<button type="button" data-action="edit-log" data-id="' + log.id + '" class="px-2.5 py-1 rounded-lg bg-card border border-white/10 text-[11px] text-neutral-300 hover:text-gold transition-colors">Edit</button>' +
@@ -1931,6 +1939,32 @@
         document.getElementById('rincianTakeHomePay').textContent = formatRupiah(takeHomePay);
       }
 
+      function updateHourlyRatePreview() {
+        const gp = parseCurrencyInput(document.getElementById('settingGajiPokok').value);
+        const tt = parseCurrencyInput(document.getElementById('settingTunjangan').value);
+        document.getElementById('hourlyRatePreview').textContent = formatRupiah((gp + tt) / 173);
+      }
+
+      function renderShiftMasterList(overrideDays) {
+        const list = document.getElementById('shiftMasterList');
+        if (!list) return;
+        const activeShifts = getShiftsForActiveWorkDays(overrideDays);
+        list.innerHTML = activeShifts.map(s =>
+          '<div class="rounded-xl bg-card border border-white/5 px-3.5 py-2.5 flex items-center justify-between gap-2">' +
+            '<div>' +
+              '<p class="text-xs font-bold text-white">' + escapeHtml(s.name) + '</p>' +
+              '<p class="text-[11px] text-neutral-400">' + s.start + ' – ' + s.end + (s.overnight ? ' • Lintas Hari' : '') + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5">' +
+              '<button type="button" data-action="edit-shift" data-id="' + s.id + '" class="px-2 py-1 rounded-lg bg-surface border border-white/10 text-[11px] text-neutral-300 hover:text-gold">Edit</button>' +
+              (activeShifts.length > 1
+                ? '<button type="button" data-action="delete-shift" data-id="' + s.id + '" class="px-2 py-1 rounded-lg bg-surface border border-white/10 text-[11px] text-neutral-300 hover:text-red-400">Hapus</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        ).join('');
+      }
+
       function renderSettings() {
         document.getElementById('settingEmployeeId').value = state.employeeId || '';
         document.getElementById('settingGajiPokok').value = formatThousands(state.settings.gajiPokok);
@@ -1944,27 +1978,7 @@
         document.getElementById('settingCutoff').value = String(state.settings.cutoffDate || 15);
         updateHourlyRatePreview();
 
-        const list = document.getElementById('shiftMasterList');
-        list.innerHTML = state.shifts.map(s =>
-          '<div class="rounded-xl bg-card border border-white/5 px-3.5 py-2.5 flex items-center justify-between gap-2">' +
-            '<div>' +
-              '<p class="text-xs font-bold text-white">' + escapeHtml(s.name) + '</p>' +
-              '<p class="text-[11px] text-neutral-400">' + s.start + ' – ' + s.end + (s.overnight ? ' • Lintas Hari' : '') + '</p>' +
-            '</div>' +
-            '<div class="flex items-center gap-1.5">' +
-              '<button type="button" data-action="edit-shift" data-id="' + s.id + '" class="px-2 py-1 rounded-lg bg-surface border border-white/10 text-[11px] text-neutral-300 hover:text-gold">Edit</button>' +
-              (state.shifts.length > 1
-                ? '<button type="button" data-action="delete-shift" data-id="' + s.id + '" class="px-2 py-1 rounded-lg bg-surface border border-white/10 text-[11px] text-neutral-300 hover:text-red-400">Hapus</button>'
-                : '') +
-            '</div>' +
-          '</div>'
-        ).join('');
-      }
-
-      function updateHourlyRatePreview() {
-        const gp = parseCurrencyInput(document.getElementById('settingGajiPokok').value);
-        const tt = parseCurrencyInput(document.getElementById('settingTunjangan').value);
-        document.getElementById('hourlyRatePreview').textContent = formatRupiah((gp + tt) / 173);
+        renderShiftMasterList();
       }
 
       function updateSaveSettingsBtnState() {
@@ -2041,7 +2055,7 @@
 
       function applyManualShiftDefaults(shiftId) {
         if (shiftId === '__manual__') return;
-        const shift = state.shifts.find(s => s.id === shiftId) || state.shifts[0];
+        const shift = state.shifts.find(s => s.id === shiftId) || getShiftsForActiveWorkDays()[0];
         if (!shift) return;
         document.getElementById('manualTapIn').value = shift.start || '08:00';
         document.getElementById('manualTapOut').value = shift.end || '17:00';
@@ -2056,8 +2070,9 @@
       function openManualModal(editLog) {
         const modal = document.getElementById('manualModal');
         const shiftSelect = document.getElementById('manualShift');
+        const activeShifts = getShiftsForActiveWorkDays();
         shiftSelect.innerHTML =
-          state.shifts.map(s =>
+          activeShifts.map(s =>
             '<option value="' + s.id + '">' + escapeHtml(s.name) + ' • ' + s.start + '–' + s.end + '</option>'
           ).join('') +
           '<option value="__manual__">Isi Shift Manual...</option>';
@@ -2066,8 +2081,8 @@
           document.getElementById('manualModalTitle').textContent = 'Edit Riwayat Lembur';
           document.getElementById('editLogId').value = editLog.id;
           document.getElementById('manualDate').value = editLog.date;
-          const existsInMaster = state.shifts.some(s => s.id === editLog.shiftId);
-          if (existsInMaster) {
+          const existsInActive = activeShifts.some(s => s.id === editLog.shiftId);
+          if (existsInActive) {
             shiftSelect.value = editLog.shiftId;
             toggleManualCustomShiftUI(false);
           } else {
@@ -2091,7 +2106,7 @@
           document.getElementById('manualModalTitle').textContent = 'Input Lembur Manual';
           document.getElementById('editLogId').value = '';
           document.getElementById('manualDate').value = toLocalDateStr(new Date());
-          shiftSelect.value = state.selectedShiftId || state.shifts[0].id;
+          shiftSelect.value = activeShifts.some(s => s.id === state.selectedShiftId) ? state.selectedShiftId : activeShifts[0].id;
           toggleManualCustomShiftUI(false);
           document.getElementById('manualCustomShiftName').value = '';
           document.getElementById('manualCustomShiftStart').value = '';
@@ -2317,6 +2332,9 @@
           saveState();
         });
 
+        // Holiday Toggle -> Dynamic Gold Accent
+        document.getElementById('isHolidayToggle').addEventListener('change', applyHolidayGoldAccent);
+
         // Disposable Custom Shift
         const customForm = document.getElementById('homeCustomShiftForm');
         document.getElementById('toggleCustomShiftBtn').addEventListener('click', () => {
@@ -2347,10 +2365,6 @@
 
         // Tap Action & Photo Popover
         document.getElementById('tapActionBtn').addEventListener('click', executeTapAction);
-        const holidayToggleEl = document.getElementById('isHolidayToggle');
-        if (holidayToggleEl) {
-          holidayToggleEl.addEventListener('change', applyHolidayGoldAccent);
-        }
         document.getElementById('activeSessionPhotoBtn').addEventListener('click', () => {
           if (state.activeSession && state.activeSession.photoIn) {
             openPhotoPreview(state.activeSession.photoIn, 'Foto Tap In (' + formatTimeHHMM(state.activeSession.tapInIso) + ')', false);
@@ -2488,7 +2502,7 @@
               overnight: cOvernight
             };
           } else {
-            shift = state.shifts.find(s => s.id === shiftId) || state.shifts[0];
+            shift = state.shifts.find(s => s.id === shiftId) || getShiftsForActiveWorkDays()[0];
           }
           const dp = dateStr.split('-').map(Number);
           const ip = inStr.split(':').map(Number);
@@ -2653,19 +2667,13 @@
         ['settingEmployeeId', 'settingCutoff'].forEach(id => {
           document.getElementById(id).addEventListener('input', updateSaveSettingsBtnState);
         });
-        ['settingPtkpStatus', 'settingBpjsTkEnabled', 'settingBpjsKesEnabled', 'settingPph21Enabled', 'settingHariKerja'].forEach(id => {
+        ['settingPtkpStatus', 'settingBpjsTkEnabled', 'settingBpjsKesEnabled', 'settingPph21Enabled'].forEach(id => {
           document.getElementById(id).addEventListener('change', updateSaveSettingsBtnState);
         });
-
-        // Rincian Tab PTKP Selector
-        const rincianPtkp = document.getElementById('rincianPtkpStatus');
-        if (rincianPtkp) {
-          rincianPtkp.addEventListener('change', (e) => {
-            state.settings.ptkpStatus = e.target.value;
-            saveState();
-            renderHome();
-          });
-        }
+        document.getElementById('settingHariKerja').addEventListener('change', (e) => {
+          updateSaveSettingsBtnState();
+          renderShiftMasterList(Number(e.target.value) === 6 ? 6 : 5);
+        });
 
         document.getElementById('saveSettingsBtn').addEventListener('click', () => {
           saveSettingsFromInputs();
@@ -2693,7 +2701,8 @@
           } else if (action === 'delete-shift') {
             openConfirm('Hapus Shift', 'Hapus "' + shift.name + '" dari Master Shift?', () => {
               state.shifts = state.shifts.filter(s => s.id !== id);
-              if (state.selectedShiftId === id) state.selectedShiftId = state.shifts[0].id;
+              const remaining = getShiftsForActiveWorkDays();
+              if (state.selectedShiftId === id && remaining.length) state.selectedShiftId = remaining[0].id;
               saveState();
               renderAll();
               showToast('Shift dihapus.');
@@ -2710,11 +2719,12 @@
           const overnight = document.getElementById('shiftOvernightInput').checked;
           if (!name || !start || !end) return;
 
+          const activeDays = Number(state.settings.hariKerja) === 6 ? 6 : 5;
           if (editId) {
             const s = state.shifts.find(item => item.id === editId);
             if (s) { s.name = name; s.start = start; s.end = end; s.overnight = overnight; }
           } else {
-            state.shifts.push({ id: 'shift_' + Date.now(), name, start, end, overnight });
+            state.shifts.push({ id: 'shift_' + Date.now(), name, start, end, overnight, workDays: activeDays });
           }
           saveState();
           closeShiftModal();
