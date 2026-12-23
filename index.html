@@ -418,7 +418,7 @@
               <span id="rincianLembur" class="text-gold font-semibold shrink-0">Rp 0</span>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-white/10">
-              <span class="text-xs font-bold text-white">Total Income (Bruto)</span>
+              <span class="text-xs font-bold text-white">Total Pendapatan (Bruto)</span>
               <strong id="rincianTotalIncome" class="text-sm font-bold text-white">Rp 0</strong>
             </div>
           </div>
@@ -458,14 +458,14 @@
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-white/10">
-              <span class="text-xs font-bold text-red-400">Total Deduction</span>
+              <span class="text-xs font-bold text-red-400">Total Potongan</span>
               <strong id="rincianTotalDeduction" class="text-sm font-bold text-red-400">- Rp 0</strong>
             </div>
           </div>
 
           <!-- Take Home Pay -->
           <div class="rounded-xl bg-gold-soft border border-gold/40 px-4 py-3 flex items-center justify-between">
-            <span class="text-xs font-bold text-gold-light">Take Home Pay (Gaji Bersih)</span>
+            <span class="text-xs font-bold text-gold-light">Gaji Bersih (Net)</span>
             <strong id="rincianTakeHomePay" class="text-base font-extrabold text-gold-light">Rp 0</strong>
           </div>
         </div>
@@ -635,6 +635,20 @@
           <input type="checkbox" id="manualIsHoliday" class="w-4 h-4 rounded accent-gold">
           <span>Hari Libur / Akhir Pekan</span>
         </label>
+        <!-- Custom Break Duration (Hours & Minutes) -->
+        <div class="space-y-1.5">
+          <label class="block text-xs text-neutral-400">Waktu Istirahat (Opsional)</label>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 flex items-center gap-1.5">
+              <input type="number" id="manualBreakHours" min="0" max="24" placeholder="0" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold text-center">
+              <span class="text-xs text-neutral-400 shrink-0">jam</span>
+            </div>
+            <div class="flex-1 flex items-center gap-1.5">
+              <input type="number" id="manualBreakMinutes" min="0" max="59" placeholder="0" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-gold text-center">
+              <span class="text-xs text-neutral-400 shrink-0">menit</span>
+            </div>
+          </div>
+        </div>
         <div>
           <label class="block text-xs text-neutral-400 mb-1">Catatan (Opsional)</label>
           <input type="text" id="manualNote" placeholder="Keterangan lembur..." class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold">
@@ -873,6 +887,19 @@
           activeSession: null,
           logs: []
         };
+      }
+
+      function getLogBreakMinutes(log) {
+        if (typeof log.breakMinutes === 'number' && !isNaN(log.breakMinutes)) {
+          return Math.max(0, Math.round(log.breakMinutes));
+        }
+        return log.break30 ? 30 : 0;
+      }
+
+      function getEffectiveOvertimeMinutes(log) {
+        const raw = Number(log.overtimeMinutes) || 0;
+        const brk = getLogBreakMinutes(log);
+        return Math.max(0, raw - brk);
       }
 
       function safeGetStorage() {
@@ -1329,6 +1356,7 @@
             earlyIn: autoFlags.earlyIn,
             lateOut: autoFlags.lateOut,
             break30: autoFlags.break30,
+            breakMinutes: autoFlags.break30 ? 30 : 0,
             overtimeMinutes: otMin,
             photoIn: state.activeSession.photoIn || null,
             photoOut: pendingPhotoDataUrl || null
@@ -1676,12 +1704,17 @@
 
         list.innerHTML = activeCardHtml + logs.map(log => {
           const effMin = getEffectiveOvertimeMinutes(log);
+          const breakMin = getLogBreakMinutes(log);
+          const isCustomBreak = ![0, 30, 60].includes(breakMin);
           const pay = calculateOvertimePay(effMin, !!log.isHoliday);
           const inTime = formatTimeHHMM(log.tapInIso);
           const outTime = formatTimeHHMM(log.tapOutIso);
           const holidayBadge = log.isHoliday
             ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Libur</span>'
             : '';
+          const pillCls = (val) => breakMin === val
+            ? 'bg-gold text-white border-gold font-bold'
+            : 'bg-card text-neutral-400 border-white/10 hover:text-white';
 
           let photosHtml = '';
           if (log.photoIn || log.photoOut) {
@@ -1733,13 +1766,15 @@
                   '</label>' +
                 '</div>' +
                 '<div class="flex items-center justify-between pt-1">' +
-                  '<label class="flex items-center gap-2 cursor-pointer select-none">' +
-                    '<div class="relative inline-flex items-center">' +
-                      '<input type="checkbox" data-action="toggle-break" data-id="' + log.id + '"' + (log.break30 ? ' checked' : '') + ' class="sr-only peer">' +
-                      '<div class="w-8 h-4 bg-neutral-700 rounded-full peer peer-checked:bg-gold transition-colors after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>' +
+                  '<div class="flex items-center gap-1.5 flex-wrap">' +
+                    '<span class="text-[11px] text-neutral-400">Istirahat:</span>' +
+                    '<div class="inline-flex items-center rounded-lg overflow-hidden border border-white/10">' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="0" class="px-2 py-1 text-[10px] border-r border-white/10 transition-colors ' + pillCls(0) + '">0</button>' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="30" class="px-2 py-1 text-[10px] border-r border-white/10 transition-colors ' + pillCls(30) + '">30m</button>' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="60" class="px-2 py-1 text-[10px] transition-colors ' + pillCls(60) + '">60m</button>' +
                     '</div>' +
-                    '<span class="text-[11px] text-neutral-300">Istirahat 30 mnt</span>' +
-                  '</label>' +
+                    (isCustomBreak ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gold-soft text-gold border border-gold/30">' + formatDurationHM(breakMin) + '</span>' : '') +
+                  '</div>' +
                   '<div class="flex items-center gap-1.5">' +
                     '<button type="button" data-action="edit-log" data-id="' + log.id + '" class="px-2.5 py-1 rounded-lg bg-card border border-white/10 text-[11px] text-neutral-300 hover:text-gold transition-colors">Edit</button>' +
                     '<button type="button" data-action="delete-log" data-id="' + log.id + '" class="px-2.5 py-1 rounded-lg bg-card border border-white/10 text-[11px] text-neutral-300 hover:text-red-400 transition-colors">Hapus</button>' +
@@ -1903,6 +1938,9 @@
           document.getElementById('manualTapOut').value = formatTimeHHMM(editLog.tapOutIso);
           document.getElementById('manualIsHoliday').checked = !!editLog.isHoliday;
           document.getElementById('manualNote').value = editLog.note || '';
+          const brk = getLogBreakMinutes(editLog);
+          document.getElementById('manualBreakHours').value = brk >= 60 ? String(Math.floor(brk / 60)) : '';
+          document.getElementById('manualBreakMinutes').value = (brk % 60) > 0 ? String(brk % 60) : '';
           manualPhotoInDataUrl = editLog.photoIn || null;
           manualPhotoOutDataUrl = editLog.photoOut || null;
         } else {
@@ -1913,6 +1951,8 @@
           applyManualShiftDefaults(shiftSelect.value);
           document.getElementById('manualIsHoliday').checked = false;
           document.getElementById('manualNote').value = '';
+          document.getElementById('manualBreakHours').value = '';
+          document.getElementById('manualBreakMinutes').value = '';
           manualPhotoInDataUrl = null;
           manualPhotoOutDataUrl = null;
         }
@@ -2266,6 +2306,9 @@
           const outStr = document.getElementById('manualTapOut').value;
           const isHoliday = document.getElementById('manualIsHoliday').checked;
           const note = document.getElementById('manualNote').value.trim();
+          const breakHoursVal = Math.max(0, Number(document.getElementById('manualBreakHours').value) || 0);
+          const breakMinsVal = Math.max(0, Number(document.getElementById('manualBreakMinutes').value) || 0);
+          const totalBreakMinutes = Math.round(breakHoursVal * 60 + breakMinsVal);
 
           const shift = state.shifts.find(s => s.id === shiftId) || state.shifts[0];
           const dp = dateStr.split('-').map(Number);
@@ -2288,12 +2331,16 @@
               log.tapOutIso = tapOutDate.toISOString();
               log.isHoliday = isHoliday;
               log.note = note;
+              log.breakMinutes = totalBreakMinutes;
+              log.break30 = totalBreakMinutes === 30;
               log.photoIn = manualPhotoInDataUrl || null;
               log.photoOut = manualPhotoOutDataUrl || null;
               recomputeLogOvertime(log);
             }
           } else {
             const autoFlags = getAutoOvertimeFlags(tapInDate.toISOString(), tapOutDate.toISOString(), shift, isHoliday);
+            const hasManualBreakInput = document.getElementById('manualBreakHours').value !== '' || document.getElementById('manualBreakMinutes').value !== '';
+            const finalBreakMinutes = hasManualBreakInput ? totalBreakMinutes : (autoFlags.break30 ? 30 : 0);
             const newLog = {
               id: 'log_' + Date.now(),
               date: dateStr,
@@ -2308,7 +2355,8 @@
               note,
               earlyIn: autoFlags.earlyIn,
               lateOut: autoFlags.lateOut,
-              break30: autoFlags.break30,
+              break30: finalBreakMinutes === 30,
+              breakMinutes: finalBreakMinutes,
               overtimeMinutes: 0,
               photoIn: manualPhotoInDataUrl || null,
               photoOut: manualPhotoOutDataUrl || null
@@ -2335,7 +2383,14 @@
           const id = btn.getAttribute('data-id');
           const log = state.logs.find(l => l.id === id);
           if (!log) return;
-          if (action === 'edit-log') {
+          if (action === 'set-break') {
+            const mins = Math.max(0, Number(btn.getAttribute('data-minutes')) || 0);
+            log.breakMinutes = mins;
+            log.break30 = mins === 30;
+            saveState();
+            renderHome();
+            renderHistory();
+          } else if (action === 'edit-log') {
             openManualModal(log);
           } else if (action === 'delete-log') {
             openConfirm('Hapus Riwayat', 'Hapus catatan absen tanggal ' + formatShortDateID(log.date) + '?', () => {
@@ -2359,8 +2414,6 @@
           } else if (action === 'toggle-late') {
             log.lateOut = input.checked;
             recomputeLogOvertime(log);
-          } else if (action === 'toggle-break') {
-            log.break30 = input.checked;
           }
           saveState();
           renderHome();
@@ -2375,7 +2428,7 @@
             showToast('Tidak ada data untuk diekspor.');
             return;
           }
-          const rows = [['Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Hari Libur', 'Early In', 'Late Out', 'Istirahat 30 mnt', 'Durasi Lembur (mnt)', 'Upah Lembur (Rp)', 'Catatan']];
+          const rows = [['Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Hari Libur', 'Early In', 'Late Out', 'Istirahat (mnt)', 'Durasi Lembur (mnt)', 'Upah Lembur (Rp)', 'Catatan']];
           logs.forEach(log => {
             const eff = getEffectiveOvertimeMinutes(log);
             const pay = calculateOvertimePay(eff, !!log.isHoliday);
@@ -2387,7 +2440,7 @@
               log.isHoliday ? 'Ya' : 'Tidak',
               log.earlyIn ? 'Ya' : 'Tidak',
               log.lateOut ? 'Ya' : 'Tidak',
-              log.break30 ? 'Ya' : 'Tidak',
+              String(getLogBreakMinutes(log)),
               String(eff),
               String(pay),
               '"' + String(log.note || '').replace(/"/g, '""') + '"'
