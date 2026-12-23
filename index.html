@@ -77,6 +77,36 @@
     html.dark { color-scheme: dark; }
     html.light { color-scheme: light; }
 
+    /* Dynamic Gold Accent when Hari Libur / Akhir Pekan toggle is ON */
+    html.holiday-gold .text-gold { color: #d4af37 !important; }
+    html.holiday-gold .text-gold-light { color: #f5d76e !important; }
+    html.holiday-gold .bg-gold { background-color: #d4af37 !important; }
+    html.holiday-gold .bg-gold-soft { background-color: rgba(212, 175, 55, 0.16) !important; }
+    html.holiday-gold .border-gold,
+    html.holiday-gold .border-gold\/30,
+    html.holiday-gold .border-gold\/40,
+    html.holiday-gold .border-gold\/50,
+    html.holiday-gold .border-gold-dark { border-color: rgba(212, 175, 55, 0.55) !important; }
+    html.holiday-gold .accent-gold { accent-color: #d4af37 !important; }
+    html.holiday-gold .peer:checked ~ div.peer-checked\:bg-gold { background-color: #d4af37 !important; }
+    html.holiday-gold .gold-glow { box-shadow: 0 0 28px rgba(212, 175, 55, 0.35) !important; }
+    html.holiday-gold .danger-glow { box-shadow: 0 0 28px rgba(124, 77, 0, 0.45) !important; }
+    html.holiday-gold #tapActionBtn.bg-red-600,
+    html.holiday-gold #photoMenuBtn.bg-red-600,
+    html.holiday-gold #okPhotoConfirmBtn.bg-red-600 {
+      background-color: #7c4d00 !important;
+      border: 1.5px solid #f5d76e !important;
+      color: #ffffff !important;
+    }
+    html.holiday-gold #tapActionBtn.bg-red-600:hover,
+    html.holiday-gold #photoMenuBtn.bg-red-600:hover,
+    html.holiday-gold #okPhotoConfirmBtn.bg-red-600:hover {
+      background-color: #8a5a00 !important;
+    }
+    html.holiday-gold .cutoff-solid-card { background-color: #261e07 !important; border-color: rgba(212, 175, 55, 0.5) !important; }
+    html.holiday-gold.light .cutoff-solid-card { background-color: #b8860b !important; border-color: #8c6508 !important; }
+    html.holiday-gold #employeeIdBtn { background-color: #d4af37 !important; border-color: #b8860b !important; }
+
     /* Light Mode Overrides */
     html.light body,
     html.light .bg-obsidian,
@@ -109,6 +139,40 @@
     html.light #photoPreviewModal .text-white { color: #ffffff !important; }
     html.light #tapActionBtn.bg-red-600,
     html.light #photoMenuBtn.bg-red-600 { color: #ffffff !important; }
+
+    /* Holiday Gold Card Border (works in both Dark & Light mode) */
+    .holiday-gold-border { border-color: rgba(212, 175, 55, 0.65) !important; }
+    html.light .holiday-gold-border { border-color: #d4af37 !important; }
+
+    /* Theme-adaptive Gold Checkbox (white check in Dark, black check in Light) */
+    .holiday-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: transparent;
+      border: 1.5px solid #525252;
+      border-radius: 0.25rem;
+      position: relative;
+      cursor: pointer;
+    }
+    html.light .holiday-checkbox { border-color: #94a3b8; }
+    .holiday-checkbox:checked {
+      background-color: #d4af37;
+      border-color: #d4af37;
+    }
+    .holiday-checkbox:checked::after {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 4px;
+      height: 8px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    html.light .holiday-checkbox:checked::after {
+      border-color: #0f172a;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center selection:bg-gold selection:text-white">
@@ -206,7 +270,7 @@
           <!-- Inline Custom Shift Form -->
           <form id="homeCustomShiftForm" class="hidden rounded-xl bg-card border border-white/10 p-3 space-y-2.5">
             <p class="text-[11px] font-semibold text-gold uppercase tracking-wider">Custom Shift (Sekali Pakai)</p>
-            <input type="text" id="homeCustomShiftName" placeholder="Nama Shift (mis. Shift Pagi Khusus)" class="w-full bg-surface border border-white/10 text-white placeholder-neutral-500 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-gold">
+            <input type="text" id="homeCustomShiftName" placeholder="Nama Shift" class="w-full bg-surface border border-white/10 text-white placeholder-neutral-500 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-gold">
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[10px] text-neutral-400 mb-1">Jam Masuk</label>
@@ -832,8 +896,8 @@
         <p class="text-xs text-neutral-300 leading-relaxed">Kamu mengubah data di Pengaturan tapi belum menekan <strong>Simpan Perubahan</strong>. Mau simpan dulu sebelum pindah tab?</p>
       </div>
       <div class="flex flex-col gap-2 pt-1">
-        <button type="button" id="unsavedSaveBtn" class="w-full py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light transition-colors">Simpan &amp; Pindah</button>
-        <button type="button" id="unsavedDiscardBtn" class="w-full py-2.5 rounded-xl bg-red-600/20 border border-red-500/30 text-red-400 hover:bg-red-600 hover:text-white text-sm font-semibold transition-colors">Keluar Tanpa Simpan</button>
+        <button type="button" id="unsavedSaveBtn" class="w-full py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light transition-colors">Simpan Perubahan</button>
+        <button type="button" id="unsavedDiscardBtn" class="w-full py-2.5 rounded-xl bg-red-600/20 border border-red-500/30 text-red-400 hover:bg-red-600 hover:text-white text-sm font-semibold transition-colors">Jangan Simpan</button>
         <button type="button" id="unsavedCancelBtn" class="w-full py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
       </div>
     </div>
@@ -1254,11 +1318,6 @@
         });
       }
 
-      function getEffectiveOvertimeMinutes(log) {
-        const raw = Number(log.overtimeMinutes) || 0;
-        return Math.max(0, log.break30 ? raw - 30 : raw);
-      }
-
       function calculateOvertimePay(minutes, isHoliday) {
         const hours = (Number(minutes) || 0) / 60;
         if (hours <= 0) return 0;
@@ -1529,6 +1588,12 @@
         applyTheme();
       }
 
+      function applyHolidayGoldAccent() {
+        const toggle = document.getElementById('isHolidayToggle');
+        const isOn = !!(toggle && toggle.checked);
+        document.documentElement.classList.toggle('holiday-gold', isOn);
+      }
+
       function renderHeader() {
         document.getElementById('headerEmployeeId').textContent = state.employeeId ? state.employeeId : 'ID Karyawan';
       }
@@ -1652,6 +1717,7 @@
         }
 
         renderPendingPhotoPreview();
+        applyHolidayGoldAccent();
       }
 
       function renderHistory() {
@@ -1691,7 +1757,7 @@
             const liveDurText = pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss);
             const shift = state.activeSession.shift || {};
             const holidayBadge = state.activeSession.isHoliday
-              ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Libur</span>'
+              ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Day Off</span>'
               : '';
 
             let activePhotoHtml = '';
@@ -1747,11 +1813,22 @@
           const inTime = formatTimeHHMM(log.tapInIso);
           const outTime = formatTimeHHMM(log.tapOutIso);
           const holidayBadge = log.isHoliday
-            ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Libur</span>'
+            ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Day Off</span>'
             : '';
+          // [BEFORE] Pill istirahat 1 kotak menyatu:
+          // const pillCls = (val) => breakMin === val
+          //   ? 'bg-gold text-white border-gold font-bold'
+          //   : 'bg-card text-neutral-400 border-white/10 hover:text-white';
           const pillCls = (val) => breakMin === val
-            ? 'bg-gold text-white border-gold font-bold'
+            ? (log.isHoliday
+                ? 'bg-[#d4af37] text-white border-[#d4af37] font-bold'
+                : 'bg-gold text-white border-gold font-bold')
             : 'bg-card text-neutral-400 border-white/10 hover:text-white';
+          const payTextCls = log.isHoliday ? 'text-[#d4af37]' : 'text-gold';
+          const checkboxAccentCls = log.isHoliday ? 'holiday-checkbox' : 'accent-gold';
+          const customBreakBadgeCls = log.isHoliday
+            ? 'bg-[#d4af37]/15 text-[#d4af37] border-[#d4af37]/40'
+            : 'bg-gold-soft text-gold border-gold/30';
 
           let photosHtml = '';
           if (log.photoIn || log.photoOut) {
@@ -1772,7 +1849,7 @@
           }
 
           return (
-            '<div class="rounded-2xl bg-surface border border-white/5 p-4 space-y-2.5">' +
+            '<div class="rounded-2xl bg-surface border ' + (log.isHoliday ? 'holiday-gold-border' : 'border-white/5') + ' p-4 space-y-2.5">' +
               '<div class="flex items-start justify-between gap-2">' +
                 '<div>' +
                   '<div class="flex items-center gap-2 flex-wrap">' +
@@ -1782,7 +1859,7 @@
                   '<p class="text-[11px] text-neutral-400 mt-0.5">' + escapeHtml(log.shiftName || 'Shift') + ' • ' + inTime + ' – ' + outTime + '</p>' +
                 '</div>' +
                 '<div class="text-right shrink-0">' +
-                  '<p class="text-sm font-extrabold text-gold">' + formatRupiah(pay) + '</p>' +
+                  '<p class="text-sm font-extrabold ' + payTextCls + '">' + formatRupiah(pay) + '</p>' +
                   '<p class="text-[11px] text-neutral-400">' + formatDurationHM(effMin) + '</p>' +
                 '</div>' +
               '</div>' +
@@ -1794,23 +1871,30 @@
               '<div class="pt-2 border-t border-white/5 space-y-2">' +
                 '<div class="flex flex-col gap-1.5">' +
                   '<label class="flex items-center gap-2 text-[11px] text-neutral-300 cursor-pointer select-none">' +
-                    '<input type="checkbox" data-action="toggle-early" data-id="' + log.id + '"' + (log.earlyIn ? ' checked' : '') + ' class="w-3.5 h-3.5 rounded accent-gold">' +
+                    '<input type="checkbox" data-action="toggle-early" data-id="' + log.id + '"' + (log.earlyIn ? ' checked' : '') + ' class="w-3.5 h-3.5 rounded ' + checkboxAccentCls + '">' +
                     '<span>Early In (lembur di awal)</span>' +
                   '</label>' +
                   '<label class="flex items-center gap-2 text-[11px] text-neutral-300 cursor-pointer select-none">' +
-                    '<input type="checkbox" data-action="toggle-late" data-id="' + log.id + '"' + (log.lateOut ? ' checked' : '') + ' class="w-3.5 h-3.5 rounded accent-gold">' +
+                    '<input type="checkbox" data-action="toggle-late" data-id="' + log.id + '"' + (log.lateOut ? ' checked' : '') + ' class="w-3.5 h-3.5 rounded ' + checkboxAccentCls + '">' +
                     '<span>Late Out (lembur di akhir)</span>' +
                   '</label>' +
                 '</div>' +
                 '<div class="flex items-center justify-between pt-1">' +
                   '<div class="flex items-center gap-1.5 flex-wrap">' +
                     '<span class="text-[11px] text-neutral-400">Istirahat:</span>' +
+                    /* [BEFORE] Pill istirahat 1 kotak menyatu:
                     '<div class="inline-flex items-center rounded-lg overflow-hidden border border-white/10">' +
                       '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="0" class="px-2 py-1 text-[10px] border-r border-white/10 transition-colors ' + pillCls(0) + '">0</button>' +
                       '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="30" class="px-2 py-1 text-[10px] border-r border-white/10 transition-colors ' + pillCls(30) + '">30m</button>' +
                       '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="60" class="px-2 py-1 text-[10px] transition-colors ' + pillCls(60) + '">60m</button>' +
                     '</div>' +
-                    (isCustomBreak ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gold-soft text-gold border border-gold/30">' + formatDurationHM(breakMin) + '</span>' : '') +
+                    */
+                    '<div class="inline-flex items-center gap-1.5">' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="0" class="px-2.5 py-1 text-[10px] rounded-lg border transition-colors ' + pillCls(0) + '">0</button>' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="30" class="px-2.5 py-1 text-[10px] rounded-lg border transition-colors ' + pillCls(30) + '">30m</button>' +
+                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="60" class="px-2.5 py-1 text-[10px] rounded-lg border transition-colors ' + pillCls(60) + '">60m</button>' +
+                    '</div>' +
+                    (isCustomBreak ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ' + customBreakBadgeCls + '">' + formatDurationHM(breakMin) + '</span>' : '') +
                   '</div>' +
                   '<div class="flex items-center gap-1.5">' +
                     '<button type="button" data-action="edit-log" data-id="' + log.id + '" class="px-2.5 py-1 rounded-lg bg-card border border-white/10 text-[11px] text-neutral-300 hover:text-gold transition-colors">Edit</button>' +
@@ -2263,6 +2347,10 @@
 
         // Tap Action & Photo Popover
         document.getElementById('tapActionBtn').addEventListener('click', executeTapAction);
+        const holidayToggleEl = document.getElementById('isHolidayToggle');
+        if (holidayToggleEl) {
+          holidayToggleEl.addEventListener('change', applyHolidayGoldAccent);
+        }
         document.getElementById('activeSessionPhotoBtn').addEventListener('click', () => {
           if (state.activeSession && state.activeSession.photoIn) {
             openPhotoPreview(state.activeSession.photoIn, 'Foto Tap In (' + formatTimeHHMM(state.activeSession.tapInIso) + ')', false);
