@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Alat Pencatat Lembur</title>
-  <meta name="description" content="Alat pencatat lembur by ESS-PMC North Josjis">
+  <title>PMC-ESS Josjis</title>
+  <meta name="description" content="Aplikasi pencatat lembur kerja offline">
   <meta name="theme-color" content="#0d0d0d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Alat Pencatat Lembur">
+  <meta name="apple-mobile-web-app-title" content="PMC-ESS Josjis">
 
   <!-- Custom App Icons (menggunakan file pmc.png di direktori yang sama) -->
   <link rel="icon" type="image/png" href="pmc.png">
   <link rel="apple-touch-icon" href="pmc.png">
 
   <!-- Inline Web App Manifest -->
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22PMC%2DESS%20Josjis%22%2C%22short_name%22%3A%22PMC%2DESS%20Josjis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0d%22%2C%22theme_color%22%3A%22%230070d2%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22pmc.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22pmc.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22PMC-ESS%20Josjis%22%2C%22short_name%22%3A%22PMC-ESS%20Josjis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d0d%22%2C%22theme_color%22%3A%22%230070d2%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22pmc.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22pmc.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,6 +77,7 @@
     html.light body,
     html.light .bg-obsidian,
     html.light .bg-obsidian\/95 { background-color: #f1f5f9 !important; }
+    html.light .bg-obsidian\/85 { background-color: rgba(255, 255, 255, 0.85) !important; }
     html.light .bg-surface { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
     html.light .bg-card { background-color: #f8fafc !important; border-color: #cbd5e1 !important; }
     html.light .text-white { color: #0f172a !important; }
@@ -86,6 +87,7 @@
     html.light .text-neutral-500 { color: #64748b !important; }
     html.light .border-white\/5,
     html.light .border-white\/10 { border-color: #e2e8f0 !important; }
+    html.light .border-white\/15 { border-color: #cbd5e1 !important; }
     html.light .cutoff-solid-card { background-color: #0070d2 !important; border-color: #004a8f !important; }
     html.light .cutoff-solid-card .text-white,
     html.light .cutoff-solid-card .text-gold,
@@ -105,17 +107,12 @@
 <body class="min-h-screen flex flex-col items-center selection:bg-gold selection:text-white">
 
   <!-- Main Mobile Container -->
-  <div class="w-full max-w-md min-h-screen flex flex-col bg-obsidian relative pb-24">
+  <div class="w-full max-w-md min-h-screen flex flex-col bg-obsidian relative pb-28">
 
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-white/5 px-5 py-4 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gold-soft border border-gold/30 flex items-center justify-center">
-          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
-          </svg>
-        </div>
+        <img src="pmc.png" alt="PMC-ESS Josjis" class="w-8 h-8 rounded-xl object-contain shrink-0">
         <div>
           <h1 class="text-base font-bold tracking-tight text-white leading-none">Alat Pencatat Lembur</h1>
           <p class="text-[11px] text-neutral-400 mt-0.5">Pencatat Jam &amp; Upah Lembur</p>
@@ -480,8 +477,8 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-obsidian/95 backdrop-blur-lg border-t border-white/10 px-4 pt-2 pb-3 pb-safe z-40">
+    <!-- Bottom Navigation Bar (Floating Pill) -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm bg-obsidian/85 backdrop-blur-xl border border-white/15 rounded-full px-3 py-2 shadow-2xl shadow-black/50 z-40">
       <div class="grid grid-cols-3 gap-2">
         <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gold transition-colors">
           <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
