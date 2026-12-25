@@ -30,6 +30,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -128,6 +131,7 @@
     html.holiday-gold .peer:checked ~ div { background-color: #d4af37 !important; }
     html.holiday-gold #employeeIdBtn { background-color: #d4af37 !important; border-color: #b59224 !important; }
     html.holiday-gold .cutoff-solid-card { border-color: rgba(212, 175, 55, 0.5) !important; }
+    html.dark.holiday-gold .cutoff-solid-card { background-color: #3a2b06 !important; border-color: rgba(212, 175, 55, 0.65) !important; }
     html.light.holiday-gold .cutoff-solid-card { background-color: #b59224 !important; border-color: #8f721a !important; }
     /* Opsi 1: Tap Out Dark Gold / Bronze when Holiday Gold mode is ON */
     html.holiday-gold #tapActionBtn.bg-red-600,
@@ -172,6 +176,22 @@
     html.light #photoPreviewModal .text-white { color: #ffffff !important; }
     html.light #tapActionBtn.bg-red-600,
     html.light #photoMenuBtn.bg-red-600 { color: #ffffff !important; }
+
+    /* Photo Zoom Viewport */
+    #photoZoomViewport {
+      touch-action: none;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #photoPreviewFullImg {
+      transform-origin: center center;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center selection:bg-gold selection:text-white">
@@ -199,8 +219,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
           </svg>
         </button>
-        <!-- Editable ID Karyawan Badge -->
-        <button id="employeeIdBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold hover:bg-gold-dark flex items-center gap-1.5 border border-gold-dark transition-colors active:scale-95" title="Klik untuk isi/ubah ID Karyawan">
+        <!-- Editable ID Karyawan / Akun Badge -->
+        <button id="employeeIdBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold hover:bg-gold-dark flex items-center gap-1.5 border border-gold-dark transition-colors active:scale-95" title="Klik untuk Masuk / Lihat Profil">
           <svg class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
           </svg>
@@ -546,9 +566,28 @@
             <h2 class="text-sm font-bold text-white">Profil</h2>
           </div>
 
-          <div>
-            <label for="settingEmployeeId" class="block text-xs font-medium text-neutral-400 mb-1.5">ID Karyawan (Opsional)</label>
-            <input type="text" id="settingEmployeeId" placeholder="Contoh: 67000000" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+          <!-- Status Belum Login -->
+          <div id="settingsAuthLoggedOut" class="rounded-xl bg-card border border-white/10 p-3.5 space-y-3">
+            <p class="text-xs text-neutral-300">Masuk untuk menyimpan &amp; menyinkronkan data ke cloud.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="settingsOpenLoginBtn" type="button" class="py-2 rounded-xl bg-gold text-white text-xs font-bold hover:bg-gold-light transition-colors">Masuk</button>
+              <button id="settingsOpenRegisterBtn" type="button" class="py-2 rounded-xl bg-surface border border-white/10 text-neutral-200 hover:text-gold text-xs font-semibold transition-colors">Daftar</button>
+            </div>
+          </div>
+
+          <!-- Namecard Profil Sudah Login -->
+          <div id="settingsAuthLoggedIn" class="hidden rounded-xl bg-card border border-gold/40 p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p id="settingsProfileName" class="text-sm font-bold text-white truncate">Nama</p>
+                <p id="settingsProfileEmail" class="text-[11px] text-neutral-400 truncate mt-0.5">Email</p>
+                <p id="settingsProfileUsername" class="hidden text-[10px] text-gold font-semibold mt-0.5"></p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+              <button id="settingsOpenProfileBtn" type="button" class="py-2 rounded-xl bg-surface border border-white/10 text-neutral-200 hover:text-gold text-xs font-semibold transition-colors">Edit Profil</button>
+              <button id="settingsLogoutBtn" type="button" class="py-2 rounded-xl bg-red-600/15 border border-red-500/30 text-red-400 hover:bg-red-600 hover:text-white text-xs font-semibold transition-colors">Keluar</button>
+            </div>
           </div>
 
           <div class="rounded-xl bg-card border border-white/10 p-3.5 space-y-1.5">
@@ -818,6 +857,122 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL MASUK / DAFTAR SUPABASE ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/5 pb-3">
+        <h3 id="authModalTitle" class="text-base font-bold text-white">Masuk Akun</h3>
+        <button id="closeAuthModalBtn" type="button" class="text-neutral-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-card border border-white/10">
+        <button id="authTabLoginBtn" type="button" class="py-2 rounded-lg text-xs font-bold bg-gold text-white transition-colors">Masuk</button>
+        <button id="authTabRegisterBtn" type="button" class="py-2 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white transition-colors">Daftar</button>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <div id="authNameWrap" class="hidden">
+          <label for="authName" class="block text-xs text-neutral-400 mb-1">Nama</label>
+          <input type="text" id="authName" autocomplete="name" placeholder="Nama lengkap" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div id="authUsernameWrap" class="hidden">
+          <label for="authUsername" class="block text-xs text-neutral-400 mb-1">Username / ID Karyawan (Opsional)</label>
+          <input type="text" id="authUsername" autocomplete="username" placeholder="Contoh: 67000000" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div>
+          <label for="authEmail" id="authEmailLabel" class="block text-xs text-neutral-400 mb-1">Email / ID Karyawan</label>
+          <input type="text" id="authEmail" required autocomplete="username" placeholder="Email atau ID Karyawan" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div>
+          <label for="authPassword" class="block text-xs text-neutral-400 mb-1">Kata Sandi</label>
+          <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="••••••" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div id="authPasswordConfirmWrap" class="hidden">
+          <label for="authPasswordConfirm" class="block text-xs text-neutral-400 mb-1">Ketik Ulang Kata Sandi</label>
+          <input type="password" id="authPasswordConfirm" minlength="6" autocomplete="new-password" placeholder="••••••" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light transition-colors disabled:opacity-50">
+          Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL EDIT PROFIL ==================== -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/5 pb-3">
+        <h3 class="text-base font-bold text-white">Edit Profil</h3>
+        <button id="closeProfileModalBtn" type="button" class="text-neutral-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="profileForm" class="space-y-3">
+        <div>
+          <label for="profileNameInput" class="block text-xs text-neutral-400 mb-1">Nama</label>
+          <input type="text" id="profileNameInput" placeholder="Nama lengkap" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div>
+          <label for="profileUsernameInput" class="block text-xs text-neutral-400 mb-1">Username / ID Karyawan (Opsional)</label>
+          <input type="text" id="profileUsernameInput" placeholder="Contoh: 67000000" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div>
+          <label for="profileEmailInput" class="block text-xs text-neutral-400 mb-1">Email</label>
+          <input type="email" id="profileEmailInput" disabled class="w-full bg-card/60 border border-white/10 text-neutral-400 text-sm rounded-xl px-3.5 py-2.5 cursor-not-allowed">
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="cancelProfileModalBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL NAMECARD / DATA DIRI PROFIL ==================== -->
+  <div id="namecardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/5 pb-3">
+        <h3 class="text-base font-bold text-white">Informasi Profil</h3>
+        <button id="closeNamecardModalBtn" type="button" class="text-neutral-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="rounded-xl bg-card border border-gold/40 p-4 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-gold-soft border border-gold/40 flex items-center justify-center text-gold font-extrabold text-base shrink-0">
+            <span id="namecardInitials">P</span>
+          </div>
+          <div class="min-w-0">
+            <p id="namecardName" class="text-sm font-bold text-white truncate">Nama</p>
+            <p id="namecardUsername" class="hidden text-[11px] font-semibold text-gold truncate mt-0.5"></p>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-white/10 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-neutral-400">Email</span>
+            <span id="namecardEmail" class="text-white font-medium truncate">Email</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-neutral-400">ID Karyawan</span>
+            <span id="namecardEmployeeId" class="text-white font-medium truncate">-</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" id="namecardEditBtn" class="py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light transition-colors">Edit Profil</button>
+        <button type="button" id="namecardCloseBtn" class="py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL ID KARYAWAN ==================== -->
   <div id="employeeIdModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
@@ -912,9 +1067,16 @@
     <div class="w-full max-w-sm flex flex-col items-center gap-3">
       <div class="w-full flex items-center justify-between">
         <span id="photoPreviewTitle" class="text-xs font-bold text-white">Foto Bukti</span>
-        <button id="closePhotoPreviewBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center" aria-label="Tutup">&times;</button>
+        <div class="flex items-center gap-1.5">
+          <button id="zoomOutPhotoBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold flex items-center justify-center" aria-label="Perkecil Zoom">&minus;</button>
+          <span id="photoZoomLabel" class="text-[11px] font-semibold text-white min-w-[42px] text-center">100%</span>
+          <button id="zoomInPhotoBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold flex items-center justify-center" aria-label="Perbesar Zoom">+</button>
+          <button id="closePhotoPreviewBtn" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center" aria-label="Tutup">&times;</button>
+        </div>
       </div>
-      <img id="photoPreviewFullImg" src="" alt="Preview Foto Bukti" class="w-full max-h-[70vh] object-contain rounded-2xl border border-white/15 bg-black">
+      <div id="photoZoomViewport" class="w-full h-[70vh] rounded-2xl border border-white/15 bg-black">
+        <img id="photoPreviewFullImg" src="" alt="Preview Foto Bukti" class="max-w-full max-h-full object-contain">
+      </div>
       <div id="photoPreviewConfirmActions" class="hidden w-full flex gap-2.5 pt-1">
         <button id="cancelPhotoConfirmBtn" type="button" class="flex-1 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/15 transition-colors">Batal</button>
         <button id="okPhotoConfirmBtn" type="button" class="flex-1 py-3 rounded-xl bg-gold hover:bg-gold-light text-white text-xs font-bold transition-colors">Gunakan &amp; Tap In</button>
@@ -935,6 +1097,21 @@
       'use strict';
 
       // =======================================================================
+      // 0. SUPABASE CONFIG & CLOUD SYNC STATE
+      // =======================================================================
+      const SUPABASE_URL = 'https://xugachornalpvvzrgebf.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_kqQsdgvAahJBJL5Gi0xu8g_3U_zdr0i';
+      const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      let currentAuthSession = null;
+      let authMode = 'login';
+      let syncTimer = null;
+      let isCloudSyncing = false;
+      let hasUnsyncedChanges = false;
+
+      // =======================================================================
       // 1. SAFE STORAGE & DEFAULT STATE
       // =======================================================================
       const STORAGE_KEY = 'catat_lembur_pwa_v1';
@@ -948,6 +1125,17 @@
       let isClosingFromPopstate = false;
       let currentTab = 'home';
       let pendingTargetTab = null;
+
+      // Photo Zoom & Pan State
+      let photoZoomScale = 1;
+      let photoPanX = 0;
+      let photoPanY = 0;
+      let isDraggingPhoto = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+      let lastTapTime = 0;
 
       function getDefaultState() {
         return {
@@ -1035,7 +1223,369 @@
       let state = loadState();
 
       function saveState() {
-        return safeSetStorage(state);
+        const ok = safeSetStorage(state);
+        if (currentAuthSession && currentAuthSession.user) {
+          hasUnsyncedChanges = true;
+          updateSyncBadge();
+          scheduleCloudSync();
+        }
+        return ok;
+      }
+
+      // =======================================================================
+      // 1B. SUPABASE AUTH & CLOUD SYNC HELPERS
+      // =======================================================================
+      function updateSyncBadge() {
+        const badge = document.getElementById('settingsSyncBadge');
+        if (!badge) return;
+        if (isCloudSyncing) {
+          badge.textContent = 'Menyinkronkan...';
+        } else if (hasUnsyncedChanges) {
+          badge.textContent = 'Belum Tersinkron';
+        } else {
+          badge.textContent = 'Tersinkron';
+        }
+      }
+
+      function stripPhotosForCloud(srcState) {
+        const clone = JSON.parse(JSON.stringify(srcState || getDefaultState()));
+        if (clone.activeSession && clone.activeSession.photoIn) {
+          clone.activeSession.photoIn = null;
+        }
+        if (Array.isArray(clone.logs)) {
+          clone.logs = clone.logs.map(log => Object.assign({}, log, {
+            photoIn: null,
+            photoOut: null
+          }));
+        }
+        return clone;
+      }
+
+      function mergeCloudDataIntoLocal(localData, cloudData) {
+        const def = getDefaultState();
+        const local = localData || def;
+        const cloud = cloudData && typeof cloudData === 'object' ? cloudData : {};
+
+        const mergedLogsMap = new Map();
+        (Array.isArray(cloud.logs) ? cloud.logs : []).forEach(l => {
+          if (l && l.id) mergedLogsMap.set(l.id, l);
+        });
+        (Array.isArray(local.logs) ? local.logs : []).forEach(l => {
+          if (l && l.id) {
+            if (!mergedLogsMap.has(l.id)) {
+              mergedLogsMap.set(l.id, l);
+            } else {
+              const existing = mergedLogsMap.get(l.id);
+              mergedLogsMap.set(l.id, Object.assign({}, existing, {
+                photoIn: l.photoIn || existing.photoIn || null,
+                photoOut: l.photoOut || existing.photoOut || null
+              }));
+            }
+          }
+        });
+
+        const mergedShifts = (Array.isArray(cloud.shifts) && cloud.shifts.length)
+          ? cloud.shifts
+          : (Array.isArray(local.shifts) && local.shifts.length ? local.shifts : def.shifts);
+
+        return {
+          theme: cloud.theme || local.theme || def.theme,
+          employeeId: cloud.employeeId || local.employeeId || '',
+          settings: Object.assign({}, def.settings, local.settings || {}, cloud.settings || {}),
+          shifts: mergedShifts,
+          selectedShiftId: cloud.selectedShiftId || local.selectedShiftId || (mergedShifts[0] ? mergedShifts[0].id : 'shift_1'),
+          disposableShift: cloud.disposableShift || local.disposableShift || null,
+          activeSession: cloud.activeSession || local.activeSession || null,
+          logs: Array.from(mergedLogsMap.values())
+        };
+      }
+
+      function hasMeaningfulLocalData(data) {
+        if (!data) return false;
+        return (
+          (Array.isArray(data.logs) && data.logs.length > 0) ||
+          !!data.activeSession ||
+          (Number(data.settings && data.settings.gajiPokok) || 0) > 0
+        );
+      }
+
+      async function pushStateToCloud() {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return false;
+        isCloudSyncing = true;
+        updateSyncBadge();
+        try {
+          const payload = stripPhotosForCloud(state);
+          const { error } = await supabaseClient
+            .from('pmc_user_data')
+            .upsert({
+              user_id: currentAuthSession.user.id,
+              data: payload,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' });
+          if (error) {
+            hasUnsyncedChanges = true;
+            showToast('Gagal sinkron: ' + error.message);
+            return false;
+          }
+          hasUnsyncedChanges = false;
+          return true;
+        } catch (err) {
+          hasUnsyncedChanges = true;
+          return false;
+        } finally {
+          isCloudSyncing = false;
+          updateSyncBadge();
+        }
+      }
+
+      function scheduleCloudSync() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          pushStateToCloud();
+        }, 800);
+      }
+
+      async function pullStateFromCloud() {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return null;
+        try {
+          const { data, error } = await supabaseClient
+            .from('pmc_user_data')
+            .select('data')
+            .eq('user_id', currentAuthSession.user.id)
+            .maybeSingle();
+          if (error) {
+            showToast('Gagal memuat data cloud: ' + error.message);
+            return null;
+          }
+          return (data && data.data) ? data.data : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function handlePostAuthDataSync(cloudData) {
+        const localSnapshot = JSON.parse(JSON.stringify(state));
+        if (hasMeaningfulLocalData(localSnapshot)) {
+          const countLogs = Array.isArray(localSnapshot.logs) ? localSnapshot.logs.length : 0;
+          const msg = countLogs > 0
+            ? 'Ditemukan ' + countLogs + ' riwayat kerja lembur di perangkat ini. Ingin menambahkannya ke data akun Anda?'
+            : 'Ditemukan pengaturan atau sesi kerja di perangkat ini. Ingin menambahkannya ke data akun Anda?';
+
+          openConfirm(
+            'Tambahkan Data ke Akun?',
+            msg,
+            async () => {
+              state = mergeCloudDataIntoLocal(localSnapshot, cloudData);
+              safeSetStorage(state);
+              renderAll();
+              await pushStateToCloud();
+              showToast('Data berhasil ditambahkan ke akun.');
+            },
+            'Tambahkan',
+            'Tidak'
+          );
+
+          const cancelBtn = document.getElementById('confirmCancelBtn');
+          if (cancelBtn) {
+            const onIgnore = () => {
+              state = cloudData ? mergeCloudDataIntoLocal(getDefaultState(), cloudData) : getDefaultState();
+              safeSetStorage(state);
+              hasUnsyncedChanges = false;
+              updateSyncBadge();
+              renderAll();
+              closeConfirm();
+              cancelBtn.removeEventListener('click', onIgnore);
+              showToast('Masuk dengan data akun.');
+            };
+            cancelBtn.addEventListener('click', onIgnore);
+          }
+          return;
+        }
+
+        state = cloudData ? mergeCloudDataIntoLocal(getDefaultState(), cloudData) : getDefaultState();
+        safeSetStorage(state);
+        hasUnsyncedChanges = false;
+        updateSyncBadge();
+        renderAll();
+      }
+
+      async function resolveLoginEmail(identifier) {
+        const clean = String(identifier || '').trim().toLowerCase();
+        if (!clean) return '';
+        if (clean.includes('@')) return clean;
+
+        try {
+          if (supabaseClient) {
+            const { data, error } = await supabaseClient
+              .from('profiles')
+              .select('email')
+              .eq('username', clean)
+              .maybeSingle();
+            if (!error && data && data.email) return data.email;
+          }
+        } catch (err) {
+          // Lanjut ke fallback alias internal
+        }
+
+        return clean + '@pmc-josjis.app';
+      }
+
+      function renderAuthUI() {
+        const loggedOut = document.getElementById('settingsAuthLoggedOut');
+        const loggedIn = document.getElementById('settingsAuthLoggedIn');
+        const user = currentAuthSession && currentAuthSession.user ? currentAuthSession.user : null;
+        if (!loggedOut || !loggedIn) return;
+
+        if (user) {
+          const meta = user.user_metadata || {};
+          loggedOut.classList.add('hidden');
+          loggedIn.classList.remove('hidden');
+          document.getElementById('settingsProfileName').textContent = meta.full_name || 'Nama';
+          document.getElementById('settingsProfileEmail').textContent = user.email || 'Email';
+          const uEl = document.getElementById('settingsProfileUsername');
+          if (uEl) {
+            if (meta.username) {
+              uEl.textContent = '@' + meta.username;
+              uEl.classList.remove('hidden');
+            } else {
+              uEl.textContent = '';
+              uEl.classList.add('hidden');
+            }
+          }
+          updateSyncBadge();
+        } else {
+          loggedOut.classList.remove('hidden');
+          loggedIn.classList.add('hidden');
+        }
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode === 'register' ? 'register' : 'login';
+        const isReg = authMode === 'register';
+        const title = document.getElementById('authModalTitle');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const tabLogin = document.getElementById('authTabLoginBtn');
+        const tabReg = document.getElementById('authTabRegisterBtn');
+        const nameWrap = document.getElementById('authNameWrap');
+        const userWrap = document.getElementById('authUsernameWrap');
+        const confirmWrap = document.getElementById('authPasswordConfirmWrap');
+        const confirmInput = document.getElementById('authPasswordConfirm');
+        const emailLabel = document.getElementById('authEmailLabel');
+        const emailInput = document.getElementById('authEmail');
+
+        if (title) title.textContent = isReg ? 'Daftar Akun' : 'Masuk Akun';
+        if (submitBtn) submitBtn.textContent = isReg ? 'Daftar' : 'Masuk';
+        if (tabLogin) {
+          tabLogin.classList.toggle('bg-gold', !isReg);
+          tabLogin.classList.toggle('text-white', !isReg);
+          tabLogin.classList.toggle('font-bold', !isReg);
+          tabLogin.classList.toggle('text-neutral-400', isReg);
+        }
+        if (tabReg) {
+          tabReg.classList.toggle('bg-gold', isReg);
+          tabReg.classList.toggle('text-white', isReg);
+          tabReg.classList.toggle('font-bold', isReg);
+          tabReg.classList.toggle('text-neutral-400', !isReg);
+        }
+        if (nameWrap) nameWrap.classList.toggle('hidden', !isReg);
+        if (userWrap) userWrap.classList.toggle('hidden', !isReg);
+        if (confirmWrap) confirmWrap.classList.toggle('hidden', !isReg);
+        if (confirmInput) {
+          confirmInput.required = isReg;
+          if (!isReg) confirmInput.value = '';
+        }
+        if (emailLabel) emailLabel.textContent = isReg ? 'Email' : 'Email / ID Karyawan';
+        if (emailInput) {
+          emailInput.type = isReg ? 'email' : 'text';
+          emailInput.placeholder = isReg ? 'nama@email.com' : 'Email atau ID Karyawan';
+        }
+      }
+
+      function openAuthModal(mode) {
+        const form = document.getElementById('authForm');
+        if (form) form.reset();
+        setAuthMode(mode || 'login');
+        const modal = document.getElementById('authModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeAuthModal() {
+        const modal = document.getElementById('authModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openProfileModal() {
+        const user = currentAuthSession && currentAuthSession.user ? currentAuthSession.user : null;
+        if (!user) return;
+        const meta = user.user_metadata || {};
+        document.getElementById('profileNameInput').value = meta.full_name || '';
+        document.getElementById('profileUsernameInput').value = meta.username || '';
+        document.getElementById('profileEmailInput').value = user.email || '';
+        const modal = document.getElementById('profileModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeProfileModal() {
+        const modal = document.getElementById('profileModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openNamecardModal() {
+        const user = currentAuthSession && currentAuthSession.user ? currentAuthSession.user : null;
+        if (!user) return;
+        const meta = user.user_metadata || {};
+        const fullName = meta.full_name || 'Nama';
+        const username = meta.username || '';
+        const initials = fullName && fullName !== 'Nama'
+          ? fullName.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('')
+          : 'P';
+
+        document.getElementById('namecardInitials').textContent = initials;
+        document.getElementById('namecardName').textContent = fullName;
+        document.getElementById('namecardEmail').textContent = user.email || 'Email';
+        document.getElementById('namecardEmployeeId').textContent = username || state.employeeId || '-';
+        const uEl = document.getElementById('namecardUsername');
+        if (uEl) {
+          if (username) {
+            uEl.textContent = '@' + username;
+            uEl.classList.remove('hidden');
+          } else {
+            uEl.textContent = '';
+            uEl.classList.add('hidden');
+          }
+        }
+        const modal = document.getElementById('namecardModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeNamecardModal() {
+        const modal = document.getElementById('namecardModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      async function executeLogout() {
+        clearTimeout(syncTimer);
+        if (supabaseClient) {
+          try { await supabaseClient.auth.signOut(); } catch (err) {}
+        }
+        currentAuthSession = null;
+        hasUnsyncedChanges = false;
+        isCloudSyncing = false;
+        state = getDefaultState();
+        pendingPhotoDataUrl = null;
+        manualPhotoInDataUrl = null;
+        manualPhotoOutDataUrl = null;
+        historyPeriodOffset = 0;
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+        safeSetStorage(state);
+        renderAll();
+        showToast('Berhasil keluar. Data lokal telah dibersihkan.');
       }
 
       // =======================================================================
@@ -1478,7 +2028,7 @@
           applyHolidayGoldAccent();
           saveState();
           renderAll();
-          showToast(isHoliday ? 'Tap Out! Lembur libur: ' + formatDurationHM(otMin) : 'Tap Out berhasil disimpan ke Riwayat.');
+          showToast(isHoliday ? 'Tap Out! Lembur libur: ' + formatDurationHM(otMin) : 'Absen berhasil disimpan ke Riwayat.');
         }
       }
 
@@ -1500,6 +2050,7 @@
         const modal = document.getElementById('photoPreviewModal');
         const actions = document.getElementById('photoPreviewConfirmActions');
         const okBtn = document.getElementById('okPhotoConfirmBtn');
+        resetPhotoZoom();
         document.getElementById('photoPreviewFullImg').src = src;
         document.getElementById('photoPreviewTitle').textContent = title || 'Foto Bukti';
         if (confirmMode) {
@@ -1527,6 +2078,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         if (actions) actions.classList.add('hidden');
+        resetPhotoZoom();
         document.getElementById('photoPreviewFullImg').src = '';
         if (!keepPending && pendingPhotoDataUrl) {
           clearPendingPhoto();
@@ -1535,6 +2087,39 @@
         if (!isClosingFromPopstate && history.state && history.state.photoPreviewOpen) {
           history.back();
         }
+      }
+
+      function applyPhotoTransform() {
+        const img = document.getElementById('photoPreviewFullImg');
+        const label = document.getElementById('photoZoomLabel');
+        if (!img) return;
+        img.style.transition = (isDraggingPhoto || pinchStartDist > 0) ? 'none' : 'transform 0.15s ease-out';
+        img.style.transform = 'translate(' + photoPanX + 'px, ' + photoPanY + 'px) scale(' + photoZoomScale + ')';
+        if (label) label.textContent = Math.round(photoZoomScale * 100) + '%';
+      }
+
+      function resetPhotoZoom() {
+        photoZoomScale = 1;
+        photoPanX = 0;
+        photoPanY = 0;
+        isDraggingPhoto = false;
+        pinchStartDist = 0;
+        applyPhotoTransform();
+      }
+
+      function setPhotoZoom(nextScale) {
+        photoZoomScale = Math.min(4, Math.max(1, Number(nextScale) || 1));
+        if (photoZoomScale === 1) {
+          photoPanX = 0;
+          photoPanY = 0;
+        }
+        applyPhotoTransform();
+      }
+
+      function getTouchDistance(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.hypot(dx, dy);
       }
 
       // =======================================================================
@@ -1831,6 +2416,12 @@
           return;
         }
 
+        // Hitung jumlah absen per tanggal untuk deteksi duplikat (abnormal)
+        const dateCounts = {};
+        state.logs.forEach(l => {
+          if (l && l.date) dateCounts[l.date] = (dateCounts[l.date] || 0) + 1;
+        });
+
         list.innerHTML = activeCardHtml + logs.map(log => {
           const effMin = getEffectiveOvertimeMinutes(log);
           const breakMin = getLogBreakMinutes(log);
@@ -1839,8 +2430,15 @@
           const inTime = formatTimeHHMM(log.tapInIso);
           const outTime = formatTimeHHMM(log.tapOutIso);
           const isHol = !!log.isHoliday;
+          const isDuplicate = (dateCounts[log.date] || 0) >= 2;
           const holidayBadge = isHol
             ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Day Off</span>'
+            : '';
+          const cardBorderCls = isDuplicate
+            ? 'border-red-500/80'
+            : (isHol ? 'holiday-gold-border border-[#d4af37]/60' : 'border-white/5');
+          const dupExclamationHtml = isDuplicate
+            ? '<span class="w-5 h-5 rounded-full bg-red-600 text-white text-[11px] font-extrabold flex items-center justify-center absolute -top-2 -right-2 shadow-md" title="Terdapat lebih dari 1 absen di tanggal yang sama">!</span>'
             : '';
           const payCls = isHol ? 'text-[#d4af37]' : 'text-gold';
           const chkCls = isHol ? 'w-3.5 h-3.5 holiday-checkbox' : 'w-3.5 h-3.5 rounded accent-gold';
@@ -1872,7 +2470,8 @@
           }
 
           return (
-            '<div class="rounded-2xl bg-surface border ' + (isHol ? 'holiday-gold-border border-[#d4af37]/60' : 'border-white/5') + ' p-4 space-y-2.5">' +
+            '<div class="relative rounded-2xl bg-surface border ' + cardBorderCls + ' p-4 space-y-2.5">' +
+              dupExclamationHtml +
               '<div class="flex items-start justify-between gap-2">' +
                 '<div>' +
                   '<div class="flex items-center gap-2 flex-wrap">' +
@@ -1905,13 +2504,6 @@
                 '<div class="flex items-center justify-between pt-1">' +
                   '<div class="flex items-center gap-1.5 flex-wrap">' +
                     '<span class="text-[11px] text-neutral-400">Istirahat:</span>' +
-                    /* [BEFORE] Versi 1 kotak menyatu:
-                    '<div class="inline-flex items-center rounded-lg overflow-hidden border border-white/10">' +
-                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="0" class="px-2 py-1 text-[10px] border-r border-white/10 transition-colors ' + pillCls(0) + '">0</button>' +
-                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="30" class="px-2 py-1 text-[10px] border-r border-white/10 transition-colors ' + pillCls(30) + '">30m</button>' +
-                      '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="60" class="px-2 py-1 text-[10px] transition-colors ' + pillCls(60) + '">60m</button>' +
-                    '</div>'
-                    */
                     '<div class="inline-flex items-center gap-1">' +
                       '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="0" class="px-2 py-1 rounded-lg text-[10px] border transition-colors ' + pillCls(0) + '">0</button>' +
                       '<button type="button" data-action="set-break" data-id="' + log.id + '" data-minutes="30" class="px-2 py-1 rounded-lg text-[10px] border transition-colors ' + pillCls(30) + '">30m</button>' +
@@ -1981,7 +2573,6 @@
       }
 
       function renderSettings() {
-        document.getElementById('settingEmployeeId').value = state.employeeId || '';
         document.getElementById('settingGajiPokok').value = formatThousands(state.settings.gajiPokok);
         document.getElementById('settingTunjangan').value = formatThousands(state.settings.tunjanganTetap);
         document.getElementById('settingTunjanganTidakTetap').value = formatThousands(state.settings.tunjanganTidakTetap);
@@ -1992,8 +2583,8 @@
         document.getElementById('settingHariKerja').value = String(state.settings.hariKerja || 5);
         document.getElementById('settingCutoff').value = String(state.settings.cutoffDate || 15);
         updateHourlyRatePreview();
-
         renderShiftMasterList();
+        renderAuthUI();
       }
 
       function updateSaveSettingsBtnState() {
@@ -2161,7 +2752,6 @@
       }
 
       function hasUnsavedSettings() {
-        const empId = document.getElementById('settingEmployeeId').value.trim();
         const gp = parseCurrencyInput(document.getElementById('settingGajiPokok').value);
         const tt = parseCurrencyInput(document.getElementById('settingTunjangan').value);
         const ttt = parseCurrencyInput(document.getElementById('settingTunjanganTidakTetap').value);
@@ -2173,7 +2763,6 @@
         const cut = Math.min(28, Math.max(1, Number(document.getElementById('settingCutoff').value) || 15));
 
         return (
-          empId !== (state.employeeId || '') ||
           gp !== (Number(state.settings.gajiPokok) || 0) ||
           tt !== (Number(state.settings.tunjanganTetap) || 0) ||
           ttt !== (Number(state.settings.tunjanganTidakTetap) || 0) ||
@@ -2187,7 +2776,6 @@
       }
 
       function saveSettingsFromInputs() {
-        state.employeeId = document.getElementById('settingEmployeeId').value.trim();
         state.settings.gajiPokok = parseCurrencyInput(document.getElementById('settingGajiPokok').value);
         state.settings.tunjanganTetap = parseCurrencyInput(document.getElementById('settingTunjangan').value);
         state.settings.tunjanganTidakTetap = parseCurrencyInput(document.getElementById('settingTunjanganTidakTetap').value);
@@ -2273,6 +2861,7 @@
           b.classList.toggle('text-gold', isActive);
           b.classList.toggle('text-neutral-400', !isActive);
         });
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
 
       // =======================================================================
@@ -2327,8 +2916,20 @@
           });
         });
 
-        // Employee ID Modal
-        document.getElementById('employeeIdBtn').addEventListener('click', openEmployeeIdModal);
+        // Header Badge: Jika sudah login buka Namecard Profil, jika belum buka Masuk
+        document.getElementById('employeeIdBtn').addEventListener('click', () => {
+          if (currentAuthSession && currentAuthSession.user) {
+            openNamecardModal();
+          } else {
+            openAuthModal('login');
+          }
+        });
+        document.getElementById('closeNamecardModalBtn').addEventListener('click', closeNamecardModal);
+        document.getElementById('namecardCloseBtn').addEventListener('click', closeNamecardModal);
+        document.getElementById('namecardEditBtn').addEventListener('click', () => {
+          closeNamecardModal();
+          openProfileModal();
+        });
         document.getElementById('closeEmployeeIdModalBtn').addEventListener('click', closeEmployeeIdModal);
         document.getElementById('cancelEmployeeIdBtn').addEventListener('click', closeEmployeeIdModal);
         document.getElementById('employeeIdForm').addEventListener('submit', (e) => {
@@ -2336,9 +2937,123 @@
           state.employeeId = document.getElementById('employeeIdInput').value.trim();
           saveState();
           renderHeader();
-          document.getElementById('settingEmployeeId').value = state.employeeId;
           closeEmployeeIdModal();
           showToast('ID Karyawan disimpan.');
+        });
+
+        // Auth & Profile Modal Events
+        document.getElementById('settingsOpenLoginBtn').addEventListener('click', () => openAuthModal('login'));
+        document.getElementById('settingsOpenRegisterBtn').addEventListener('click', () => openAuthModal('register'));
+        document.getElementById('settingsOpenProfileBtn').addEventListener('click', openProfileModal);
+        document.getElementById('settingsLogoutBtn').addEventListener('click', () => {
+          if (isCloudSyncing || hasUnsyncedChanges) {
+            openConfirm(
+              'Sinkronisasi Belum Selesai',
+              'Masih ada perubahan yang belum tersimpan ke server Supabase. Jika keluar sekarang, perubahan terakhir bisa hilang. Tetap keluar?',
+              executeLogout,
+              'Tetap Keluar',
+              'Batal'
+            );
+            return;
+          }
+          openConfirm(
+            'Keluar Akun',
+            'Yakin ingin keluar? Seluruh riwayat kerja Anda sudah tersimpan aman di akun.',
+            executeLogout,
+            'Keluar',
+            'Batal'
+          );
+        });
+
+        document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
+        document.getElementById('authTabLoginBtn').addEventListener('click', () => setAuthMode('login'));
+        document.getElementById('authTabRegisterBtn').addEventListener('click', () => setAuthMode('register'));
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!supabaseClient) {
+            showToast('Koneksi Supabase tidak tersedia.');
+            return;
+          }
+          const isRegister = authMode === 'register';
+          const emailOrId = (document.getElementById('authEmail').value || '').trim();
+          const password = document.getElementById('authPassword').value || '';
+          const submitBtn = document.getElementById('authSubmitBtn');
+          if (!emailOrId || !password) return;
+
+          if (isRegister) {
+            const confirmVal = document.getElementById('authPasswordConfirm').value || '';
+            if (password !== confirmVal) {
+              showToast('Kata sandi dan ketik ulang kata sandi tidak sama.');
+              return;
+            }
+          }
+
+          submitBtn.disabled = true;
+          try {
+            if (isRegister) {
+              const fullName = (document.getElementById('authName').value || '').trim();
+              const username = (document.getElementById('authUsername').value || '').trim().toLowerCase();
+              const { data, error } = await supabaseClient.auth.signUp({
+                email: emailOrId,
+                password,
+                options: {
+                  data: { full_name: fullName, username }
+                }
+              });
+              if (error) {
+                showToast('Gagal daftar: ' + error.message);
+                return;
+              }
+              currentAuthSession = data.session || null;
+              closeAuthModal();
+              renderAuthUI();
+              if (currentAuthSession) {
+                const cloudData = await pullStateFromCloud();
+                await handlePostAuthDataSync(cloudData);
+              } else {
+                showToast('Akun berhasil dibuat. Cek email untuk verifikasi.');
+              }
+            } else {
+              const loginEmail = await resolveLoginEmail(emailOrId);
+              const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: loginEmail,
+                password
+              });
+              if (error) {
+                showToast('Gagal masuk: ' + error.message);
+                return;
+              }
+              currentAuthSession = data.session;
+              closeAuthModal();
+              renderAuthUI();
+              const cloudData = await pullStateFromCloud();
+              await handlePostAuthDataSync(cloudData);
+            }
+          } finally {
+            submitBtn.disabled = false;
+          }
+        });
+
+        document.getElementById('closeProfileModalBtn').addEventListener('click', closeProfileModal);
+        document.getElementById('cancelProfileModalBtn').addEventListener('click', closeProfileModal);
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!supabaseClient || !currentAuthSession) return;
+          const fullName = document.getElementById('profileNameInput').value.trim();
+          const username = document.getElementById('profileUsernameInput').value.trim().toLowerCase();
+          const { data, error } = await supabaseClient.auth.updateUser({
+            data: { full_name: fullName, username }
+          });
+          if (error) {
+            showToast('Gagal simpan profil: ' + error.message);
+            return;
+          }
+          if (data && data.user) {
+            currentAuthSession.user = data.user;
+          }
+          closeProfileModal();
+          renderAuthUI();
+          showToast('Profil diperbarui.');
         });
 
         // Shift Select
@@ -2392,6 +3107,18 @@
             );
             return;
           }
+          const todayStr = toLocalDateStr(new Date());
+          const hasTodayLog = state.logs.some(l => l && l.date === todayStr);
+          if (hasTodayLog) {
+            openConfirm(
+              'Absen Ganda Terdeteksi',
+              'Sudah ada riwayat absen di tanggal hari ini (' + formatShortDateID(todayStr) + '). Tetap lanjutkan?',
+              executeTapAction,
+              'Lanjutkan',
+              'Tidak'
+            );
+            return;
+          }
           executeTapAction();
         });
         document.getElementById('cancelTapInBtn').addEventListener('click', () => {
@@ -2441,12 +3168,88 @@
         });
 
         // Photo Preview Modal Events
+        document.getElementById('zoomInPhotoBtn').addEventListener('click', () => setPhotoZoom(photoZoomScale + 0.5));
+        document.getElementById('zoomOutPhotoBtn').addEventListener('click', () => setPhotoZoom(photoZoomScale - 0.5));
         document.getElementById('closePhotoPreviewBtn').addEventListener('click', () => closePhotoPreview(false));
         document.getElementById('cancelPhotoConfirmBtn').addEventListener('click', () => closePhotoPreview(false));
         document.getElementById('okPhotoConfirmBtn').addEventListener('click', () => {
           closePhotoPreview(true);
           executeTapAction();
         });
+
+        const zoomViewport = document.getElementById('photoZoomViewport');
+        zoomViewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.35 : -0.35;
+          setPhotoZoom(photoZoomScale + delta);
+        }, { passive: false });
+
+        zoomViewport.addEventListener('dblclick', () => {
+          setPhotoZoom(photoZoomScale > 1 ? 1 : 2.5);
+        });
+
+        zoomViewport.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            isDraggingPhoto = false;
+            pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+            pinchStartScale = photoZoomScale;
+          } else if (e.touches.length === 1) {
+            const now = Date.now();
+            if (now - lastTapTime < 280) {
+              e.preventDefault();
+              setPhotoZoom(photoZoomScale > 1 ? 1 : 2.5);
+              lastTapTime = 0;
+              return;
+            }
+            lastTapTime = now;
+            if (photoZoomScale > 1) {
+              isDraggingPhoto = true;
+              dragStartX = e.touches[0].clientX - photoPanX;
+              dragStartY = e.touches[0].clientY - photoPanY;
+            }
+          }
+        }, { passive: false });
+
+        zoomViewport.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const dist = getTouchDistance(e.touches[0], e.touches[1]);
+            setPhotoZoom(pinchStartScale * (dist / pinchStartDist));
+          } else if (e.touches.length === 1 && isDraggingPhoto && photoZoomScale > 1) {
+            e.preventDefault();
+            const maxPan = (photoZoomScale - 1) * 180;
+            photoPanX = Math.max(-maxPan, Math.min(maxPan, e.touches[0].clientX - dragStartX));
+            photoPanY = Math.max(-maxPan, Math.min(maxPan, e.touches[0].clientY - dragStartY));
+            applyPhotoTransform();
+          }
+        }, { passive: false });
+
+        zoomViewport.addEventListener('touchend', (e) => {
+          if (e.touches.length < 2) pinchStartDist = 0;
+          if (e.touches.length === 0) isDraggingPhoto = false;
+          applyPhotoTransform();
+        });
+
+        zoomViewport.addEventListener('mousedown', (e) => {
+          if (photoZoomScale <= 1) return;
+          isDraggingPhoto = true;
+          dragStartX = e.clientX - photoPanX;
+          dragStartY = e.clientY - photoPanY;
+          applyPhotoTransform();
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!isDraggingPhoto || photoZoomScale <= 1) return;
+          const maxPan = (photoZoomScale - 1) * 180;
+          photoPanX = Math.max(-maxPan, Math.min(maxPan, e.clientX - dragStartX));
+          photoPanY = Math.max(-maxPan, Math.min(maxPan, e.clientY - dragStartY));
+          applyPhotoTransform();
+        });
+        window.addEventListener('mouseup', () => {
+          if (!isDraggingPhoto) return;
+          isDraggingPhoto = false;
+          applyPhotoTransform();
+        });
+
         document.getElementById('photoPreviewModal').addEventListener('click', (e) => {
           if (e.target.id === 'photoPreviewModal') closePhotoPreview(false);
         });
@@ -2712,7 +3515,7 @@
             updateSaveSettingsBtnState();
           });
         });
-        ['settingEmployeeId', 'settingCutoff'].forEach(id => {
+        ['settingCutoff'].forEach(id => {
           document.getElementById(id).addEventListener('input', updateSaveSettingsBtnState);
         });
         ['settingPtkpStatus', 'settingBpjsTkEnabled', 'settingBpjsKesEnabled', 'settingPph21Enabled'].forEach(id => {
@@ -2788,11 +3591,28 @@
         });
       }
 
-      // Initialize App
+      // Initialize App & Restore Supabase Session
       renderAll();
       bindEvents();
       tickClock();
       setInterval(tickClock, 1000);
+
+      if (supabaseClient) {
+        supabaseClient.auth.getSession().then(async ({ data }) => {
+          currentAuthSession = data && data.session ? data.session : null;
+          renderAuthUI();
+          if (currentAuthSession) {
+            const cloudData = await pullStateFromCloud();
+            if (cloudData) {
+              state = mergeCloudDataIntoLocal(state, cloudData);
+              safeSetStorage(state);
+              hasUnsyncedChanges = false;
+              updateSyncBadge();
+              renderAll();
+            }
+          }
+        });
+      }
     })();
   </script>
 </body>
