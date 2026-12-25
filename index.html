@@ -4,10 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PMC-ESS Josjis</title>
-  <meta name="description" content="Legacy dari tukang bongkar peti Fir'aun">
+  <meta name="description" content="Aplikasi pencatat lembur kerja offline">
   <meta property="og:title" content="PMC-ESS Josjis">
   <meta property="og:description" content="Bekerja di Liugong adalah cita-cita saya sejak masih bekerja di CATIB">
   <meta property="og:image" content="https://halahjancuk.github.io/PMC-Josjis/pmc.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
   <meta property="og:url" content="https://halahjancuk.github.io/PMC-Josjis/">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#0d0d0d">
@@ -307,8 +310,13 @@
         </div>
 
         <!-- Active Session Info Box -->
-        <div id="activeSessionInfo" class="hidden rounded-2xl bg-card border border-gold/40 p-4 space-y-3">
-          <div class="flex items-center justify-between">
+        <div id="activeSessionInfo" class="hidden relative rounded-2xl bg-card border border-gold/40 p-4 space-y-3">
+          <button type="button" id="cancelTapInBtn" class="w-6 h-6 rounded-full bg-surface border border-white/10 text-neutral-400 hover:text-red-400 hover:border-red-500/40 flex items-center justify-center absolute top-2.5 right-2.5 transition-colors" title="Batalkan Tap In" aria-label="Batalkan Tap In">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+          <div class="flex items-center justify-between pr-7">
             <div>
               <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gold">
                 <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
@@ -1544,9 +1552,11 @@
         }, 2800);
       }
 
-      function openConfirm(title, message, onConfirm) {
+      function openConfirm(title, message, onConfirm, okLabel, cancelLabel) {
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmOkBtn').textContent = okLabel || 'Hapus';
+        document.getElementById('confirmCancelBtn').textContent = cancelLabel || 'Batal';
         confirmCallback = onConfirm;
         const modal = document.getElementById('confirmModal');
         modal.classList.remove('hidden');
@@ -2369,7 +2379,40 @@
         });
 
         // Tap Action & Photo Popover
-        document.getElementById('tapActionBtn').addEventListener('click', executeTapAction);
+        document.getElementById('tapActionBtn').addEventListener('click', () => {
+          if (state.activeSession) {
+            const nowStr = formatTimeHHMM(new Date().toISOString());
+            const durText = document.getElementById('runningDuration').textContent;
+            openConfirm(
+              'Konfirmasi Tap Out',
+              'Yakin mau Tap Out sekarang? (Jam: ' + nowStr + ' • Durasi: ' + durText + ')',
+              executeTapAction,
+              'Iya',
+              'Tidak'
+            );
+            return;
+          }
+          executeTapAction();
+        });
+        document.getElementById('cancelTapInBtn').addEventListener('click', () => {
+          if (!state.activeSession) return;
+          openConfirm(
+            'Batalkan Tap In',
+            'Batalkan sesi kerja ini? Data Tap In hari ini akan dihapus.',
+            () => {
+              state.activeSession = null;
+              clearPendingPhoto();
+              document.getElementById('sessionNote').value = '';
+              document.getElementById('isHolidayToggle').checked = false;
+              applyHolidayGoldAccent();
+              saveState();
+              renderAll();
+              showToast('Tap In dibatalkan.');
+            },
+            'Iya',
+            'Tidak'
+          );
+        });
         document.getElementById('activeSessionPhotoBtn').addEventListener('click', () => {
           if (state.activeSession && state.activeSession.photoIn) {
             openPhotoPreview(state.activeSession.photoIn, 'Foto Tap In (' + formatTimeHHMM(state.activeSession.tapInIso) + ')', false);
