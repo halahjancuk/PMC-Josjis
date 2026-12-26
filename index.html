@@ -6,7 +6,7 @@
   <title>PMC Josjis</title>
   <meta name="description" content="Alat pencatat lembur mandiri soalnya admin sama HRD CATIBnya plenger">
   <meta property="og:title" content="PMC Josjis">
-  <meta property="og:description" content="Semangat CATIB, suruh siapa kerja disini. Pekerja di CATIB adalah korban FYP TikTok">
+  <meta property="og:description" content="Semangat CATIB, siapa suruh kerja disini. Pekerja di CATIB adalah korban FYP TikTok">
   <meta property="og:image" content="https://halahjancuk.github.io/PMC-Josjis/pmc.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="512">
@@ -177,6 +177,24 @@
     html.light #tapActionBtn.bg-red-600,
     html.light #photoMenuBtn.bg-red-600 { color: #ffffff !important; }
 
+    /* Bottom Navigation Active Pill Background */
+    .nav-btn.is-active {
+      background-color: rgba(0, 112, 210, 0.16);
+      border-radius: 12px;
+      transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+    html.light .nav-btn.is-active {
+      background-color: rgba(0, 112, 210, 0.14);
+    }
+    html.holiday-gold .nav-btn.is-active {
+      background-color: rgba(212, 175, 55, 0.22);
+      box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+    }
+    html.dark.holiday-gold .nav-btn.is-active {
+      background-color: rgba(212, 175, 55, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.32);
+    }
+
     /* Photo Zoom Viewport */
     #photoZoomViewport {
       touch-action: none;
@@ -202,7 +220,7 @@
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-white/5 px-5 py-4 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <img src="pmc.png" alt="PMC-ESS Josjis" class="w-8 h-8 rounded-xl object-contain shrink-0">
+        <img src="pmc.png" alt="PMC Josjis" class="w-8 h-8 rounded-xl object-contain shrink-0">
         <div>
           <h1 class="text-base font-bold tracking-tight text-white leading-none">Alat Pencatat Lembur</h1>
           <p class="text-[11px] text-neutral-400 mt-0.5">By Operator JG Kecil</p>
@@ -589,6 +607,12 @@
               <button id="settingsLogoutBtn" type="button" class="py-2 rounded-xl bg-red-600/15 border border-red-500/30 text-red-400 hover:bg-red-600 hover:text-white text-xs font-semibold transition-colors">Keluar</button>
             </div>
           </div>
+        </div>
+
+        <div class="rounded-2xl bg-surface border border-white/5 p-5 space-y-4">
+          <div class="border-b border-white/5 pb-3">
+            <h2 class="text-sm font-bold text-white">Gaji &amp; Potongan</h2>
+          </div>
 
           <div class="rounded-xl bg-card border border-white/10 p-3.5 space-y-1.5">
             <label for="settingGajiPokok" class="block text-xs font-bold text-neutral-400 uppercase tracking-wider">Gaji Pokok (Rp)</label>
@@ -689,9 +713,9 @@
     </main>
 
     <!-- Bottom Navigation Bar (Floating Pill) -->
-    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm bg-obsidian/85 backdrop-blur-xl border border-white/15 rounded-full px-3 py-2 shadow-2xl shadow-black/50 z-40">
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm bg-obsidian/85 backdrop-blur-xl border border-white/15 rounded-2xl px-2.5 py-2 shadow-2xl shadow-black/50 z-40">
       <div class="grid grid-cols-4 gap-1">
-        <button type="button" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gold transition-colors">
+        <button type="button" data-tab="home" class="nav-btn is-active flex flex-col items-center justify-center py-1.5 rounded-xl text-gold transition-colors">
           <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
           </svg>
@@ -2858,6 +2882,7 @@
         document.getElementById('tab-' + target).classList.add('active');
         document.querySelectorAll('.nav-btn').forEach(b => {
           const isActive = b.getAttribute('data-tab') === target;
+          b.classList.toggle('is-active', isActive);
           b.classList.toggle('text-gold', isActive);
           b.classList.toggle('text-neutral-400', !isActive);
         });
