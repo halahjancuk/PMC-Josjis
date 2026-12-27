@@ -18,7 +18,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PMC Josjis">
 
-  <!-- Custom App Icons (menggunakan file pmc.png di direktori yang sama) -->
+  <!-- Custom App Icons -->
   <link rel="icon" type="image/png" href="pmc.png">
   <link rel="apple-touch-icon" href="pmc.png">
 
@@ -32,6 +32,9 @@
 
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- SheetJS with Styling (Export .xlsx 2 sheet + warna teks merah hari libur) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -84,7 +87,6 @@
 
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
-    /* System Bars Color Scheme Sync */
     html.dark { color-scheme: dark; }
     html.light { color-scheme: light; }
 
@@ -133,7 +135,6 @@
     html.holiday-gold .cutoff-solid-card { border-color: rgba(212, 175, 55, 0.5) !important; }
     html.dark.holiday-gold .cutoff-solid-card { background-color: #3a2b06 !important; border-color: rgba(212, 175, 55, 0.65) !important; }
     html.light.holiday-gold .cutoff-solid-card { background-color: #b59224 !important; border-color: #8f721a !important; }
-    /* Opsi 1: Tap Out Dark Gold / Bronze when Holiday Gold mode is ON */
     html.holiday-gold #tapActionBtn.bg-red-600,
     html.holiday-gold #photoMenuBtn.bg-red-600,
     html.holiday-gold #okPhotoConfirmBtn.bg-red-600 {
@@ -220,7 +221,7 @@
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-white/5 px-5 py-4 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <img src="pmc.png" alt="PMC Josjis" class="w-8 h-8 rounded-xl object-contain shrink-0">
+        <img src="pmc.png" alt="PMC Josjis" class="w-8 h-8 rounded-xl object-contain shrink-0" onerror="this.style.display='none'">
         <div>
           <h1 class="text-base font-bold tracking-tight text-white leading-none">Alat Pencatat Lembur</h1>
           <p class="text-[11px] text-neutral-400 mt-0.5">By Operator JG Kecil</p>
@@ -601,11 +602,18 @@
                 <p id="settingsProfileEmail" class="text-[11px] text-neutral-400 truncate mt-0.5">Email</p>
                 <p id="settingsProfileUsername" class="hidden text-[10px] text-gold font-semibold mt-0.5"></p>
               </div>
+              <span id="settingsSyncBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface border border-white/10 text-neutral-300 shrink-0">Terhubung</span>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
               <button id="settingsOpenProfileBtn" type="button" class="py-2 rounded-xl bg-surface border border-white/10 text-neutral-200 hover:text-gold text-xs font-semibold transition-colors">Edit Profil</button>
               <button id="settingsLogoutBtn" type="button" class="py-2 rounded-xl bg-red-600/15 border border-red-500/30 text-red-400 hover:bg-red-600 hover:text-white text-xs font-semibold transition-colors">Keluar</button>
             </div>
+            <button id="settingsOpenAdminBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-400 hover:bg-amber-500 hover:text-obsidian text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+              </svg>
+              <span>Administrator</span>
+            </button>
           </div>
         </div>
 
@@ -712,7 +720,7 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation Bar (Floating Pill) -->
+    <!-- Bottom Navigation Bar (Floating) -->
     <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm bg-obsidian/85 backdrop-blur-xl border border-white/15 rounded-2xl px-2.5 py-2 shadow-2xl shadow-black/50 z-40">
       <div class="grid grid-cols-4 gap-1">
         <button type="button" data-tab="home" class="nav-btn is-active flex flex-col items-center justify-center py-1.5 rounded-xl text-gold transition-colors">
@@ -768,7 +776,7 @@
           <label class="block text-xs text-neutral-400 mb-1">Shift</label>
           <select id="manualShift" required class="w-full bg-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-gold"></select>
         </div>
-        <!-- Inline Custom Shift Fields for Manual Entry / Edit (Not saved to Master Shift) -->
+        <!-- Inline Custom Shift Fields for Manual Entry / Edit -->
         <div id="manualCustomShiftWrap" class="hidden rounded-xl bg-card/60 border border-gold/30 p-3 space-y-2.5">
           <div>
             <label class="block text-[11px] text-neutral-400 mb-1">Nama Shift Manual</label>
@@ -1108,6 +1116,91 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL PANEL ADMIN (REKAP LEMBUR & KELOLA AKUN) ==================== -->
+  <div id="adminPanelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-2xl bg-surface border border-white/10 p-4 shadow-2xl space-y-3 my-auto max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-white/5 pb-3 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-white">Panel Admin</h3>
+          <p class="text-[11px] text-neutral-400 mt-0.5">Database lemburan &amp; kelola akun</p>
+        </div>
+        <button id="closeAdminPanelBtn" type="button" class="text-neutral-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="space-y-2 shrink-0">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="adminStartDate" class="block text-[10px] text-neutral-400 mb-1">Dari Tanggal</label>
+            <input type="date" id="adminStartDate" class="w-full bg-card border border-white/10 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-gold">
+          </div>
+          <div>
+            <label for="adminEndDate" class="block text-[10px] text-neutral-400 mb-1">Sampai Tanggal</label>
+            <input type="date" id="adminEndDate" class="w-full bg-card border border-white/10 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-gold">
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="adminSearchInput" placeholder="Cari nama, email, atau ID karyawan..." class="flex-1 bg-card border border-white/10 text-white placeholder-neutral-500 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-gold">
+          <button id="adminRefreshBtn" type="button" class="px-3 py-2 rounded-xl bg-gold text-white text-xs font-bold hover:bg-gold-light transition-colors shrink-0">Cari</button>
+        </div>
+      </div>
+
+      <!-- Sub Tabs -->
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-card border border-white/10 shrink-0">
+        <button id="adminTabDetailBtn" type="button" class="py-1.5 rounded-lg text-xs font-bold bg-gold text-white transition-colors">Data Lembur</button>
+        <button id="adminTabSummaryBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white transition-colors">Data Individu</button>
+        <button id="adminTabUsersBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white transition-colors">Kelola Akun</button>
+      </div>
+
+      <!-- Content Area -->
+      <div id="adminPanelContent" class="flex-1 overflow-y-auto min-h-[180px] space-y-2 pr-0.5">
+        <p class="text-xs text-neutral-400 text-center py-8">Memuat data...</p>
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-2 flex items-center justify-center shrink-0">
+        <button id="adminExportXlsxBtn" type="button" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-2 flex items-center gap-1.5 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+          </svg>
+          <span>Download file Excel data lembur</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL RESET PASSWORD (ADMIN) ==================== -->
+  <div id="adminResetPwModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/5 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Reset Password</h3>
+          <p id="adminResetPwTargetLabel" class="text-[11px] text-neutral-400 mt-0.5 truncate">-</p>
+        </div>
+        <button id="closeAdminResetPwModalBtn" type="button" class="text-neutral-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="adminResetPwForm" class="space-y-3">
+        <input type="hidden" id="adminResetPwUserId" value="">
+        <div>
+          <label for="adminResetPwInput" class="block text-xs text-neutral-400 mb-1">Password Baru (minimal 6 karakter)</label>
+          <input type="password" id="adminResetPwInput" required minlength="6" autocomplete="new-password" placeholder="Masukkan password baru" class="w-full bg-card border border-white/10 text-white placeholder-neutral-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-gold">
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="cancelAdminResetPwBtn" class="flex-1 py-2.5 rounded-xl bg-card text-neutral-300 text-sm font-medium border border-white/10">Batal</button>
+          <button type="submit" id="submitAdminResetPwBtn" class="flex-1 py-2.5 rounded-xl bg-gold text-white text-sm font-bold hover:bg-gold-light">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
     <div class="px-4 py-2.5 rounded-xl bg-surface border border-gold/40 shadow-2xl flex items-center gap-2">
@@ -1134,11 +1227,15 @@
       let syncTimer = null;
       let isCloudSyncing = false;
       let hasUnsyncedChanges = false;
-
-      // =======================================================================
-      // 1. SAFE STORAGE & DEFAULT STATE
-      // =======================================================================
+      let activeConfirmCancelHandler = null;
+      let isPmcAdmin = false;
+      let adminActiveTab = 'detail';
+      let adminLogsCache = [];
+      let adminSummaryCache = [];
+      let adminUsersCache = [];
       const STORAGE_KEY = 'catat_lembur_pwa_v1';
+      const RETRY_QUEUE_KEY = 'pmc_overtime_retry_queue_v1';
+      let isFlushingRetryQueue = false;
       let memoryStore = null;
       let historyPeriodOffset = 0;
       let pendingPhotoDataUrl = null;
@@ -1246,6 +1343,87 @@
 
       let state = loadState();
 
+      function updateSyncBadge() {
+        const badge = document.getElementById('settingsSyncBadge');
+        if (!badge) return;
+        if (isCloudSyncing) {
+          badge.textContent = 'Menyinkronkan...';
+        } else if (hasUnsyncedChanges) {
+          badge.textContent = 'Menunggu Sync';
+        } else {
+          badge.textContent = 'Terhubung';
+        }
+      }
+
+      function scheduleCloudSync() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          pushStateToCloud();
+        }, 1200);
+      }
+
+      async function pushStateToCloud() {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return;
+        if (isCloudSyncing) return;
+        isCloudSyncing = true;
+        updateSyncBadge();
+        try {
+          const { error } = await supabaseClient
+            .from('pmc_user_data')
+            .upsert({
+              user_id: currentAuthSession.user.id,
+              data: state,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' });
+          if (!error) {
+            hasUnsyncedChanges = false;
+          }
+        } catch (err) {
+          // Biarkan hasUnsyncedChanges tetap true untuk percobaan berikutnya
+        } finally {
+          isCloudSyncing = false;
+          updateSyncBadge();
+        }
+      }
+
+      function hasMeaningfulLocalData(localData) {
+        if (!localData || typeof localData !== 'object') return false;
+        const hasLogs = Array.isArray(localData.logs) && localData.logs.length > 0;
+        const hasSession = !!localData.activeSession;
+        const hasSalary = localData.settings && (
+          Number(localData.settings.gajiPokok) > 0 ||
+          Number(localData.settings.tunjanganTetap) > 0 ||
+          Number(localData.settings.tunjanganTidakTetap) > 0
+        );
+        return hasLogs || hasSession || hasSalary;
+      }
+
+      function mergeCloudDataIntoLocal(base, cloud) {
+        const def = getDefaultState();
+        const b = base && typeof base === 'object' ? base : def;
+        const c = cloud && typeof cloud === 'object' ? cloud : {};
+        const mergedLogsMap = new Map();
+        (Array.isArray(c.logs) ? c.logs : []).forEach(l => {
+          if (l && l.id) mergedLogsMap.set(l.id, l);
+        });
+        (Array.isArray(b.logs) ? b.logs : []).forEach(l => {
+          if (l && l.id) mergedLogsMap.set(l.id, l);
+        });
+        const mergedShifts = Array.isArray(b.shifts) && b.shifts.length
+          ? b.shifts
+          : (Array.isArray(c.shifts) && c.shifts.length ? c.shifts : def.shifts);
+        return {
+          theme: c.theme || b.theme || def.theme,
+          employeeId: b.employeeId || c.employeeId || '',
+          settings: Object.assign({}, def.settings, c.settings || {}, b.settings || {}),
+          shifts: mergedShifts.map(s => Object.assign({ workDays: 5 }, s)),
+          selectedShiftId: b.selectedShiftId || c.selectedShiftId || (mergedShifts[0] ? mergedShifts[0].id : 'shift_1'),
+          disposableShift: b.disposableShift || c.disposableShift || null,
+          activeSession: b.activeSession || c.activeSession || null,
+          logs: Array.from(mergedLogsMap.values())
+        };
+      }
+
       function saveState() {
         const ok = safeSetStorage(state);
         if (currentAuthSession && currentAuthSession.user) {
@@ -1257,116 +1435,605 @@
       }
 
       // =======================================================================
-      // 1B. SUPABASE AUTH & CLOUD SYNC HELPERS
+      // 1C. SINKRONISASI TABEL public.overtime_logs (SUPABASE) + RETRY QUEUE
       // =======================================================================
-      function updateSyncBadge() {
-        const badge = document.getElementById('settingsSyncBadge');
-        if (!badge) return;
-        if (isCloudSyncing) {
-          badge.textContent = 'Menyinkronkan...';
-        } else if (hasUnsyncedChanges) {
-          badge.textContent = 'Belum Tersinkron';
-        } else {
-          badge.textContent = 'Tersinkron';
+      function loadRetryQueue() {
+        try {
+          const raw = window.localStorage.getItem(RETRY_QUEUE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
         }
       }
 
-      function stripPhotosForCloud(srcState) {
-        const clone = JSON.parse(JSON.stringify(srcState || getDefaultState()));
-        if (clone.activeSession && clone.activeSession.photoIn) {
-          clone.activeSession.photoIn = null;
+      function saveRetryQueue(queue) {
+        try {
+          window.localStorage.setItem(RETRY_QUEUE_KEY, JSON.stringify(queue || []));
+        } catch (err) {
+          // Abaikan jika localStorage penuh
         }
-        if (Array.isArray(clone.logs)) {
-          clone.logs = clone.logs.map(log => Object.assign({}, log, {
-            photoIn: null,
-            photoOut: null
-          }));
-        }
-        return clone;
       }
 
-      function mergeCloudDataIntoLocal(localData, cloudData) {
-        const def = getDefaultState();
-        const local = localData || def;
-        const cloud = cloudData && typeof cloudData === 'object' ? cloudData : {};
+      function enqueueOvertimeRetry(type, payload) {
+        const queue = loadRetryQueue();
+        if (type === 'delete' && payload && payload.supabaseId) {
+          const filtered = queue.filter(item => !(item.localId && payload.localId && item.localId === payload.localId));
+          filtered.push({ type: 'delete', supabaseId: payload.supabaseId, localId: payload.localId || null, ts: Date.now() });
+          saveRetryQueue(filtered);
+          return;
+        }
+        if (payload && payload.localId) {
+          const idx = queue.findIndex(item => item.localId === payload.localId && item.type !== 'delete');
+          if (idx >= 0) {
+            queue[idx] = { type, localId: payload.localId, supabaseId: payload.supabaseId || queue[idx].supabaseId || null, ts: Date.now() };
+            saveRetryQueue(queue);
+            return;
+          }
+        }
+        queue.push({ type, localId: payload.localId || null, supabaseId: payload.supabaseId || null, ts: Date.now() });
+        saveRetryQueue(queue);
+      }
 
-        const mergedLogsMap = new Map();
-        (Array.isArray(cloud.logs) ? cloud.logs : []).forEach(l => {
-          if (l && l.id) mergedLogsMap.set(l.id, l);
-        });
-        (Array.isArray(local.logs) ? local.logs : []).forEach(l => {
-          if (l && l.id) {
-            if (!mergedLogsMap.has(l.id)) {
-              mergedLogsMap.set(l.id, l);
+      async function flushOvertimeRetryQueue() {
+        if (isFlushingRetryQueue) return;
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+        const queue = loadRetryQueue();
+        if (!queue.length) return;
+
+        isFlushingRetryQueue = true;
+        const remaining = [];
+        try {
+          for (const item of queue) {
+            if (item.type === 'delete') {
+              if (!item.supabaseId) continue;
+              const { error } = await supabaseClient
+                .from('overtime_logs')
+                .delete()
+                .eq('id', item.supabaseId)
+                .eq('user_id', currentAuthSession.user.id);
+              if (error) remaining.push(item);
             } else {
-              const existing = mergedLogsMap.get(l.id);
-              mergedLogsMap.set(l.id, Object.assign({}, existing, {
-                photoIn: l.photoIn || existing.photoIn || null,
-                photoOut: l.photoOut || existing.photoOut || null
-              }));
+              const log = state.logs.find(l => l.id === item.localId);
+              if (!log) continue;
+              const row = mapLogToOvertimeRow(log, currentAuthSession.user);
+              if (item.type === 'update' && (log.supabaseId || item.supabaseId)) {
+                row.updated_at = new Date().toISOString();
+                const targetId = log.supabaseId || item.supabaseId;
+                const { error } = await supabaseClient
+                  .from('overtime_logs')
+                  .update(row)
+                  .eq('id', targetId)
+                  .eq('user_id', currentAuthSession.user.id);
+                if (error) remaining.push(item);
+              } else {
+                const { data, error } = await supabaseClient
+                  .from('overtime_logs')
+                  .insert(row)
+                  .select('id')
+                  .single();
+                if (error) {
+                  remaining.push(item);
+                } else if (data && data.id) {
+                  log.supabaseId = data.id;
+                  safeSetStorage(state);
+                }
+              }
+            }
+          }
+          saveRetryQueue(remaining);
+          if (remaining.length < queue.length && remaining.length === 0) {
+            showToast('Antrean data lembur berhasil dikirim ulang.');
+          }
+        } catch (err) {
+          saveRetryQueue(queue);
+        } finally {
+          isFlushingRetryQueue = false;
+        }
+      }
+
+      function mapLogToOvertimeRow(log, user) {
+        const meta = (user && user.user_metadata) || {};
+        const effMin = getEffectiveOvertimeMinutes(log);
+        const durasiJam = Number((effMin / 60).toFixed(2));
+        const jamDibayar = Number(getOvertimePaidHours(effMin, !!log.isHoliday).toFixed(2));
+
+        return {
+          user_id: user.id,
+          nama: meta.full_name || meta.name || state.employeeId || '',
+          id_karyawan: state.employeeId || meta.username || '',
+          tanggal: log.date,
+          shift: log.shiftName || '',
+          tap_in: formatTimeHHMM(log.tapInIso),
+          tap_out: formatTimeHHMM(log.tapOutIso),
+          hari_libur: !!log.isHoliday,
+          early_in: !!log.earlyIn,
+          late_out: !!log.lateOut,
+          durasi_lembur_jam: durasiJam,
+          jam_lembur_dibayar: jamDibayar,
+          catatan: log.note || ''
+        };
+      }
+
+      async function syncInsertOvertime(log) {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user || !log) return;
+        try {
+          const row = mapLogToOvertimeRow(log, currentAuthSession.user);
+          const { data, error } = await supabaseClient
+            .from('overtime_logs')
+            .insert(row)
+            .select('id')
+            .single();
+          if (error) {
+            console.error('Insert overtime_logs gagal:', error.message);
+            enqueueOvertimeRetry('insert', { localId: log.id });
+            showToast('Gagal kirim ke database lembur, akan dicoba ulang otomatis.');
+            return;
+          }
+          if (data && data.id) {
+            log.supabaseId = data.id;
+            safeSetStorage(state);
+          }
+        } catch (err) {
+          console.error('Insert overtime_logs error:', err);
+          enqueueOvertimeRetry('insert', { localId: log.id });
+          showToast('Koneksi gagal, log lembur masuk antrean kirim ulang.');
+        }
+      }
+
+      async function syncUpdateOvertime(log) {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user || !log) return;
+        if (!log.supabaseId) {
+          await syncInsertOvertime(log);
+          return;
+        }
+        try {
+          const row = mapLogToOvertimeRow(log, currentAuthSession.user);
+          row.updated_at = new Date().toISOString();
+          const { error } = await supabaseClient
+            .from('overtime_logs')
+            .update(row)
+            .eq('id', log.supabaseId)
+            .eq('user_id', currentAuthSession.user.id);
+          if (error) {
+            console.error('Update overtime_logs gagal:', error.message);
+            enqueueOvertimeRetry('update', { localId: log.id, supabaseId: log.supabaseId });
+            showToast('Gagal update database lembur, akan dicoba ulang otomatis.');
+          }
+        } catch (err) {
+          console.error('Update overtime_logs error:', err);
+          enqueueOvertimeRetry('update', { localId: log.id, supabaseId: log.supabaseId });
+          showToast('Koneksi gagal, pembaruan masuk antrean kirim ulang.');
+        }
+      }
+
+      async function syncDeleteOvertime(supabaseRowId, localId) {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user || !supabaseRowId) return;
+        try {
+          const { error } = await supabaseClient
+            .from('overtime_logs')
+            .delete()
+            .eq('id', supabaseRowId)
+            .eq('user_id', currentAuthSession.user.id);
+          if (error) {
+            console.error('Delete overtime_logs gagal:', error.message);
+            enqueueOvertimeRetry('delete', { supabaseId: supabaseRowId, localId: localId || null });
+            showToast('Gagal hapus dari database lembur, akan dicoba ulang otomatis.');
+          }
+        } catch (err) {
+          console.error('Delete overtime_logs error:', err);
+          enqueueOvertimeRetry('delete', { supabaseId: supabaseRowId, localId: localId || null });
+          showToast('Koneksi gagal, penghapusan masuk antrean kirim ulang.');
+        }
+      }
+
+      async function fetchAllOvertimeAdmin() {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return [];
+        const { data, error } = await supabaseClient
+          .from('overtime_logs')
+          .select('*')
+          .order('tanggal', { ascending: false })
+          .order('nama', { ascending: true });
+        if (error) {
+          console.error('Fetch admin overtime_logs gagal:', error.message);
+          showToast('Gagal memuat rekap admin: ' + error.message);
+          return [];
+        }
+        return data || [];
+      }
+
+      async function checkIsPmcAdmin() {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) {
+          isPmcAdmin = false;
+          renderAuthUI();
+          return false;
+        }
+        try {
+          const { data, error } = await supabaseClient.rpc('is_pmc_admin');
+          isPmcAdmin = !error && data === true;
+        } catch (err) {
+          isPmcAdmin = false;
+        }
+        renderAuthUI();
+        return isPmcAdmin;
+      }
+
+      async function fetchOvertimeSummaryAdmin() {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return [];
+        const { data, error } = await supabaseClient
+          .from('overtime_summary_admin')
+          .select('*');
+        if (error) {
+          console.error('Fetch overtime_summary_admin gagal:', error.message);
+          return [];
+        }
+        return (data || []).sort((a, b) => {
+          const nameA = String(a.nama || a.full_name || a.id_karyawan || '').toLowerCase();
+          const nameB = String(b.nama || b.full_name || b.id_karyawan || '').toLowerCase();
+          return nameA.localeCompare(nameB);
+        });
+      }
+
+      async function callAdminUsersFunction(payload) {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) {
+          throw new Error('Sesi login tidak ditemukan.');
+        }
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const token = sessionData && sessionData.session ? sessionData.session.access_token : '';
+        if (!token) throw new Error('Token sesi tidak ditemukan.');
+
+        const res = await fetch(SUPABASE_URL + '/functions/v1/admin-users', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token,
+            'apikey': SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || 'Gagal memanggil admin-users.');
+        return json;
+      }
+
+      async function fetchAdminUsersList() {
+        try {
+          const json = await callAdminUsersFunction({ action: 'list_users', page: 1, per_page: 200 });
+          return Array.isArray(json.users) ? json.users : [];
+        } catch (err) {
+          console.error('Fetch admin-users gagal:', err);
+          showToast('Gagal memuat daftar akun: ' + (err.message || err));
+          return [];
+        }
+      }
+
+      function openAdminResetPwModal(userId, label) {
+        const modal = document.getElementById('adminResetPwModal');
+        if (!modal) return;
+        document.getElementById('adminResetPwUserId').value = userId || '';
+        document.getElementById('adminResetPwTargetLabel').textContent = label || '-';
+        document.getElementById('adminResetPwInput').value = '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeAdminResetPwModal() {
+        const modal = document.getElementById('adminResetPwModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderAdminPanelContent() {
+        const container = document.getElementById('adminPanelContent');
+        if (!container) return;
+
+        const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+        const startDate = document.getElementById('adminStartDate').value || '';
+        const endDate = document.getElementById('adminEndDate').value || '';
+
+        if (adminActiveTab === 'users') {
+          const filteredUsers = adminUsersCache.filter(u => {
+            if (!q) return true;
+            const hay = ((u.full_name || '') + ' ' + (u.email || '') + ' ' + (u.employee_id || '')).toLowerCase();
+            return hay.includes(q);
+          });
+          if (!filteredUsers.length) {
+            container.innerHTML = '<p class="text-xs text-neutral-400 text-center py-8">Tidak ada akun ditemukan.</p>';
+            return;
+          }
+          const currentUid = currentAuthSession && currentAuthSession.user ? currentAuthSession.user.id : '';
+          container.innerHTML = filteredUsers.map(u => {
+            const displayName = u.full_name || u.email || '-';
+            const isSelf = u.id === currentUid;
+            return (
+              '<div class="rounded-xl bg-card border border-white/10 p-3 space-y-2">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div class="min-w-0">' +
+                    '<p class="text-xs font-bold text-white truncate">' + escapeHtml(displayName) + (isSelf ? ' <span class="text-[10px] font-semibold text-gold">(Anda)</span>' : '') + '</p>' +
+                    '<p class="text-[11px] text-neutral-400 truncate mt-0.5">' + escapeHtml(u.email || '-') + (u.employee_id ? ' • ID: ' + escapeHtml(u.employee_id) : '') + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex items-center gap-2 pt-1.5 border-t border-white/5">' +
+                  '<button type="button" data-admin-action="reset-pw" data-user-id="' + escapeHtml(u.id) + '" data-user-label="' + escapeHtml(displayName) + '" class="flex-1 py-1.5 rounded-lg bg-surface border border-white/10 text-[11px] font-semibold text-gold hover:border-gold transition-colors">Reset Password</button>' +
+                  (isSelf
+                    ? '<span class="px-2.5 py-1.5 text-[10px] text-neutral-500">Aktif</span>'
+                    : '<button type="button" data-admin-action="delete-user" data-user-id="' + escapeHtml(u.id) + '" data-user-label="' + escapeHtml(displayName) + '" class="px-3 py-1.5 rounded-lg bg-red-600/15 border border-red-500/30 text-[11px] font-semibold text-red-400 hover:bg-red-600 hover:text-white transition-colors">Hapus</button>') +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+          return;
+        }
+
+        if (adminActiveTab === 'summary') {
+          const filtered = adminSummaryCache.filter(row => {
+            if (!q) return true;
+            const hay = ((row.nama || '') + ' ' + (row.id_karyawan || '')).toLowerCase();
+            return hay.includes(q);
+          });
+          if (!filtered.length) {
+            container.innerHTML = '<p class="text-xs text-neutral-400 text-center py-8">Tidak ada data ditemukan.</p>';
+            return;
+          }
+          container.innerHTML = filtered.map(row =>
+            '<div class="rounded-xl bg-card border border-white/10 p-3 flex items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<p class="text-xs font-bold text-white truncate">' + escapeHtml(row.nama || '-') + '</p>' +
+                '<p class="text-[11px] text-neutral-400 mt-0.5">ID: ' + escapeHtml(row.id_karyawan || '-') + ' • ' + (row.total_hari || row.total_baris || 0) + ' hari</p>' +
+              '</div>' +
+              '<div class="text-right shrink-0">' +
+                '<p class="text-xs font-extrabold text-gold">' + formatDecimalID(row.total_durasi_jam || row.total_durasi_lembur_jam || 0) + ' jam lembur</p>' +
+                '<p class="text-[10px] text-neutral-400">' + formatDecimalID(row.total_jam_dibayar || row.total_jam_lembur_dibayar || 0) + ' jam dibayar</p>' +
+              '</div>' +
+            '</div>'
+          ).join('');
+          return;
+        }
+
+        const filteredLogs = adminLogsCache.filter(row => {
+          if (startDate && row.tanggal < startDate) return false;
+          if (endDate && row.tanggal > endDate) return false;
+          if (q) {
+            const hay = ((row.nama || '') + ' ' + (row.id_karyawan || '') + ' ' + (row.shift || '')).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!filteredLogs.length) {
+          container.innerHTML = '<p class="text-xs text-neutral-400 text-center py-8">Tidak ada data ditemukan.</p>';
+          return;
+        }
+
+        container.innerHTML = filteredLogs.map(row => {
+          const isHol = !!row.hari_libur;
+          return (
+            '<div class="rounded-xl bg-card border ' + (isHol ? 'border-red-500/50' : 'border-white/10') + ' p-3 space-y-1">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<p class="text-xs font-bold ' + (isHol ? 'text-red-400' : 'text-white') + ' truncate">' +
+                    escapeHtml(row.nama || '-') + ' <span class="font-normal text-neutral-400">(' + escapeHtml(row.id_karyawan || '-') + ')</span>' +
+                  '</p>' +
+                  '<p class="text-[11px] text-neutral-400">' + escapeHtml(row.tanggal || '-') + ' • ' + escapeHtml(row.shift || '-') + ' • ' + escapeHtml(row.tap_in || '--:--') + '–' + escapeHtml(row.tap_out || '--:--') + '</p>' +
+                '</div>' +
+                '<div class="text-right shrink-0">' +
+                  '<p class="text-xs font-extrabold ' + (isHol ? 'text-red-400' : 'text-gold') + '">' + formatDecimalID(row.durasi_lembur_jam || 0) + ' jam lembur</p>' +
+                  '<p class="text-[10px] text-neutral-400">' + formatDecimalID(row.jam_lembur_dibayar || 0) + ' jam dibayar</p>' +
+                '</div>' +
+              '</div>' +
+              (row.catatan ? '<p class="text-[10px] text-neutral-300 bg-surface rounded-lg px-2 py-1 border border-white/5">' + escapeHtml(row.catatan) + '</p>' : '') +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      async function loadAdminPanelData() {
+        const container = document.getElementById('adminPanelContent');
+        if (container) container.innerHTML = '<p class="text-xs text-neutral-400 text-center py-8">Memuat data...</p>';
+        if (adminActiveTab === 'users') {
+          adminUsersCache = await fetchAdminUsersList();
+          renderAdminPanelContent();
+          return;
+        }
+        const [logs, summary] = await Promise.all([
+          fetchAllOvertimeAdmin(),
+          fetchOvertimeSummaryAdmin()
+        ]);
+        adminLogsCache = logs;
+        adminSummaryCache = summary;
+        renderAdminPanelContent();
+      }
+
+      function setAdminTab(tab) {
+        if (tab === 'users') adminActiveTab = 'users';
+        else if (tab === 'summary') adminActiveTab = 'summary';
+        else adminActiveTab = 'detail';
+
+        const bDet = document.getElementById('adminTabDetailBtn');
+        const bSum = document.getElementById('adminTabSummaryBtn');
+        const bUsr = document.getElementById('adminTabUsersBtn');
+        const setBtnActive = (btn, active) => {
+          if (!btn) return;
+          btn.classList.toggle('bg-gold', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-neutral-400', !active);
+          btn.classList.toggle('font-semibold', !active);
+        };
+        setBtnActive(bDet, adminActiveTab === 'detail');
+        setBtnActive(bSum, adminActiveTab === 'summary');
+        setBtnActive(bUsr, adminActiveTab === 'users');
+
+        if (adminActiveTab === 'users' && !adminUsersCache.length) {
+          loadAdminPanelData();
+          return;
+        }
+        renderAdminPanelContent();
+      }
+
+      function openAdminPanelModal() {
+        const modal = document.getElementById('adminPanelModal');
+        if (!modal) return;
+        const range = getCutoffRange(0);
+        const startEl = document.getElementById('adminStartDate');
+        const endEl = document.getElementById('adminEndDate');
+        if (startEl && !startEl.value) startEl.value = toLocalDateStr(range.startDate);
+        if (endEl && !endEl.value) endEl.value = toLocalDateStr(range.endDate);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        loadAdminPanelData();
+      }
+
+      function closeAdminPanelModal() {
+        const modal = document.getElementById('adminPanelModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function exportAdminXlsx() {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library Excel belum termuat. Cek koneksi internet.');
+          return;
+        }
+
+        const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+        const startDate = document.getElementById('adminStartDate').value || '';
+        const endDate = document.getElementById('adminEndDate').value || '';
+
+        const filteredLogs = adminLogsCache.filter(row => {
+          if (startDate && row.tanggal < startDate) return false;
+          if (endDate && row.tanggal > endDate) return false;
+          if (q) {
+            const hay = ((row.nama || '') + ' ' + (row.id_karyawan || '') + ' ' + (row.shift || '')).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!filteredLogs.length) {
+          showToast('Tidak ada data untuk diekspor.');
+          return;
+        }
+
+        // ---- Sheet 1: Detail Lembur ----
+        const detailHeader = [
+          'Nama', 'ID Karyawan', 'Tanggal', 'Shift', 'Tap In', 'Tap Out',
+          'Hari Libur', 'Early In', 'Late Out',
+          'Durasi Lembur (Jam)', 'Jam Lembur Dibayar', 'Catatan'
+        ];
+        const detailRows = [detailHeader];
+        filteredLogs.forEach(row => {
+          detailRows.push([
+            String(row.nama || '-'),
+            String(row.id_karyawan || ''),
+            String(row.tanggal || ''),
+            String(row.shift || ''),
+            String(row.tap_in || ''),
+            String(row.tap_out || ''),
+            row.hari_libur ? 'Ya' : 'Tidak',
+            row.early_in ? 'Ya' : 'Tidak',
+            row.late_out ? 'Ya' : 'Tidak',
+            Number(row.durasi_lembur_jam) || 0,
+            Number(row.jam_lembur_dibayar) || 0,
+            String(row.catatan || '')
+          ]);
+        });
+
+        const wsDetail = XLSX.utils.aoa_to_sheet(detailRows);
+        const headerStyle = {
+          font: { bold: true, color: { rgb: 'FFFFFF' } },
+          fill: { fgColor: { rgb: '0070D2' } },
+          alignment: { horizontal: 'center', vertical: 'center' }
+        };
+        const redTextStyle = {
+          font: { color: { rgb: 'DC2626' }, bold: false }
+        };
+
+        for (let c = 0; c < detailHeader.length; c++) {
+          const ref = XLSX.utils.encode_cell({ r: 0, c });
+          if (wsDetail[ref]) wsDetail[ref].s = headerStyle;
+        }
+
+        filteredLogs.forEach((row, idx) => {
+          const r = idx + 1;
+          const idRef = XLSX.utils.encode_cell({ r, c: 1 });
+          if (wsDetail[idRef]) {
+            wsDetail[idRef].t = 's';
+            wsDetail[idRef].z = '@';
+          }
+          if (row.hari_libur) {
+            for (let c = 0; c < detailHeader.length; c++) {
+              const ref = XLSX.utils.encode_cell({ r, c });
+              if (wsDetail[ref]) wsDetail[ref].s = Object.assign({}, wsDetail[ref].s || {}, redTextStyle);
             }
           }
         });
 
-        const mergedShifts = (Array.isArray(cloud.shifts) && cloud.shifts.length)
-          ? cloud.shifts
-          : (Array.isArray(local.shifts) && local.shifts.length ? local.shifts : def.shifts);
+        wsDetail['!cols'] = [
+          { wch: 22 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 8 }, { wch: 8 },
+          { wch: 10 }, { wch: 9 }, { wch: 9 }, { wch: 18 }, { wch: 18 }, { wch: 26 }
+        ];
 
-        return {
-          theme: cloud.theme || local.theme || def.theme,
-          employeeId: cloud.employeeId || local.employeeId || '',
-          settings: Object.assign({}, def.settings, local.settings || {}, cloud.settings || {}),
-          shifts: mergedShifts,
-          selectedShiftId: cloud.selectedShiftId || local.selectedShiftId || (mergedShifts[0] ? mergedShifts[0].id : 'shift_1'),
-          disposableShift: cloud.disposableShift || local.disposableShift || null,
-          activeSession: cloud.activeSession || local.activeSession || null,
-          logs: Array.from(mergedLogsMap.values())
-        };
-      }
-
-      function hasMeaningfulLocalData(data) {
-        if (!data) return false;
-        return (
-          (Array.isArray(data.logs) && data.logs.length > 0) ||
-          !!data.activeSession ||
-          (Number(data.settings && data.settings.gajiPokok) || 0) > 0
-        );
-      }
-
-      async function pushStateToCloud() {
-        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return false;
-        isCloudSyncing = true;
-        updateSyncBadge();
-        try {
-          const payload = stripPhotosForCloud(state);
-          const { error } = await supabaseClient
-            .from('pmc_user_data')
-            .upsert({
-              user_id: currentAuthSession.user.id,
-              data: payload,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'user_id' });
-          if (error) {
-            hasUnsyncedChanges = true;
-            showToast('Gagal sinkron: ' + error.message);
-            return false;
+        // ---- Sheet 2: Rekap Karyawan (hitung dari hasil filter agar sinkron) ----
+        const summaryMap = new Map();
+        filteredLogs.forEach(row => {
+          const key = String(row.id_karyawan || row.nama || '-');
+          if (!summaryMap.has(key)) {
+            summaryMap.set(key, {
+              nama: String(row.nama || '-'),
+              id_karyawan: String(row.id_karyawan || ''),
+              total_hari: 0,
+              total_durasi_jam: 0,
+              total_jam_dibayar: 0
+            });
           }
-          hasUnsyncedChanges = false;
-          return true;
-        } catch (err) {
-          hasUnsyncedChanges = true;
-          return false;
-        } finally {
-          isCloudSyncing = false;
-          updateSyncBadge();
-        }
-      }
+          const item = summaryMap.get(key);
+          item.total_hari += 1;
+          item.total_durasi_jam += Number(row.durasi_lembur_jam) || 0;
+          item.total_jam_dibayar += Number(row.jam_lembur_dibayar) || 0;
+        });
 
-      function scheduleCloudSync() {
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => {
-          pushStateToCloud();
-        }, 800);
+        const summaryList = Array.from(summaryMap.values()).sort((a, b) => a.nama.localeCompare(b.nama));
+        const summaryHeader = ['Nama', 'ID Karyawan', 'Total Hari', 'Total Jam Lembur', 'Total Jam Dibayar'];
+        const summaryRows = [summaryHeader];
+        summaryList.forEach(s => {
+          summaryRows.push([
+            s.nama,
+            s.id_karyawan,
+            s.total_hari,
+            Number(s.total_durasi_jam.toFixed(2)),
+            Number(s.total_jam_dibayar.toFixed(2))
+          ]);
+        });
+
+        const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+        for (let c = 0; c < summaryHeader.length; c++) {
+          const ref = XLSX.utils.encode_cell({ r: 0, c });
+          if (wsSummary[ref]) wsSummary[ref].s = headerStyle;
+        }
+        summaryList.forEach((s, idx) => {
+          const idRef = XLSX.utils.encode_cell({ r: idx + 1, c: 1 });
+          if (wsSummary[idRef]) {
+            wsSummary[idRef].t = 's';
+            wsSummary[idRef].z = '@';
+          }
+        });
+        wsSummary['!cols'] = [{ wch: 24 }, { wch: 15 }, { wch: 12 }, { wch: 18 }, { wch: 18 }];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, wsDetail, 'Detail Lembur');
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Rekap Karyawan');
+
+        const suffix = (startDate || endDate)
+          ? (startDate || 'awal') + '_sd_' + (endDate || 'akhir')
+          : toLocalDateStr(new Date());
+        XLSX.writeFile(wb, 'rekap_lembur_pmc_' + suffix + '.xlsx');
+        showToast('File Excel (.xlsx) berhasil diunduh.');
       }
 
       async function pullStateFromCloud() {
@@ -1406,23 +2073,16 @@
               showToast('Data berhasil ditambahkan ke akun.');
             },
             'Tambahkan',
-            'Tidak'
-          );
-
-          const cancelBtn = document.getElementById('confirmCancelBtn');
-          if (cancelBtn) {
-            const onIgnore = () => {
+            'Tidak',
+            () => {
               state = cloudData ? mergeCloudDataIntoLocal(getDefaultState(), cloudData) : getDefaultState();
               safeSetStorage(state);
               hasUnsyncedChanges = false;
               updateSyncBadge();
               renderAll();
-              closeConfirm();
-              cancelBtn.removeEventListener('click', onIgnore);
               showToast('Masuk dengan data akun.');
-            };
-            cancelBtn.addEventListener('click', onIgnore);
-          }
+            }
+          );
           return;
         }
 
@@ -1481,47 +2141,60 @@
           loggedOut.classList.remove('hidden');
           loggedIn.classList.add('hidden');
         }
+
+        const adminBtn = document.getElementById('settingsOpenAdminBtn');
+        if (adminBtn) {
+          adminBtn.classList.toggle('hidden', !(user && isPmcAdmin));
+        }
       }
 
       function setAuthMode(mode) {
         authMode = mode === 'register' ? 'register' : 'login';
         const isReg = authMode === 'register';
-        const title = document.getElementById('authModalTitle');
+
+        const titleEl = document.getElementById('authModalTitle');
         const submitBtn = document.getElementById('authSubmitBtn');
         const tabLogin = document.getElementById('authTabLoginBtn');
         const tabReg = document.getElementById('authTabRegisterBtn');
         const nameWrap = document.getElementById('authNameWrap');
-        const userWrap = document.getElementById('authUsernameWrap');
+        const usernameWrap = document.getElementById('authUsernameWrap');
         const confirmWrap = document.getElementById('authPasswordConfirmWrap');
         const confirmInput = document.getElementById('authPasswordConfirm');
         const emailLabel = document.getElementById('authEmailLabel');
         const emailInput = document.getElementById('authEmail');
+        const passInput = document.getElementById('authPassword');
 
-        if (title) title.textContent = isReg ? 'Daftar Akun' : 'Masuk Akun';
+        if (titleEl) titleEl.textContent = isReg ? 'Daftar Akun' : 'Masuk Akun';
         if (submitBtn) submitBtn.textContent = isReg ? 'Daftar' : 'Masuk';
+
         if (tabLogin) {
           tabLogin.classList.toggle('bg-gold', !isReg);
           tabLogin.classList.toggle('text-white', !isReg);
           tabLogin.classList.toggle('font-bold', !isReg);
           tabLogin.classList.toggle('text-neutral-400', isReg);
+          tabLogin.classList.toggle('font-semibold', isReg);
         }
         if (tabReg) {
           tabReg.classList.toggle('bg-gold', isReg);
           tabReg.classList.toggle('text-white', isReg);
           tabReg.classList.toggle('font-bold', isReg);
           tabReg.classList.toggle('text-neutral-400', !isReg);
+          tabReg.classList.toggle('font-semibold', !isReg);
         }
+
         if (nameWrap) nameWrap.classList.toggle('hidden', !isReg);
-        if (userWrap) userWrap.classList.toggle('hidden', !isReg);
+        if (usernameWrap) usernameWrap.classList.toggle('hidden', !isReg);
         if (confirmWrap) confirmWrap.classList.toggle('hidden', !isReg);
-        if (confirmInput) {
-          confirmInput.required = isReg;
-          if (!isReg) confirmInput.value = '';
-        }
+        if (confirmInput) confirmInput.required = isReg;
+
         if (emailLabel) emailLabel.textContent = isReg ? 'Email' : 'Email / ID Karyawan';
         if (emailInput) {
           emailInput.type = isReg ? 'email' : 'text';
-          emailInput.placeholder = isReg ? 'nama@email.com' : 'Email atau ID Karyawan';
+          emailInput.placeholder = isReg ? 'email@contoh.com' : 'Email atau ID Karyawan';
+          emailInput.autocomplete = isReg ? 'email' : 'username';
+        }
+        if (passInput) {
+          passInput.autocomplete = isReg ? 'new-password' : 'current-password';
         }
       }
 
@@ -1601,6 +2274,10 @@
         currentAuthSession = null;
         hasUnsyncedChanges = false;
         isCloudSyncing = false;
+        isPmcAdmin = false;
+        adminLogsCache = [];
+        adminSummaryCache = [];
+        adminUsersCache = [];
         state = getDefaultState();
         pendingPhotoDataUrl = null;
         manualPhotoInDataUrl = null;
@@ -1690,74 +2367,33 @@
         return base / 173;
       }
 
-      // Exact TER Kategori A (TK/0, TK/1, K/0) monthly brackets
       const TER_KATEGORI_A = [
-        { max: 5400000, rate: 0 },
-        { max: 5650000, rate: 0.0025 },
-        { max: 5950000, rate: 0.005 },
-        { max: 6300000, rate: 0.0075 },
-        { max: 6750000, rate: 0.01 },
-        { max: 7500000, rate: 0.0125 },
-        { max: 8550000, rate: 0.015 },
-        { max: 9650000, rate: 0.0175 },
-        { max: 10050000, rate: 0.02 },
-        { max: 10350000, rate: 0.0225 },
-        { max: 10700000, rate: 0.025 },
-        { max: 11050000, rate: 0.03 },
-        { max: 11600000, rate: 0.035 },
-        { max: 12500000, rate: 0.04 },
-        { max: 13750000, rate: 0.05 },
-        { max: 15100000, rate: 0.06 },
-        { max: 16950000, rate: 0.07 },
-        { max: 19750000, rate: 0.08 },
-        { max: 24150000, rate: 0.09 },
-        { max: 26450000, rate: 0.10 },
-        { max: 28000000, rate: 0.11 },
+        { max: 5400000, rate: 0 }, { max: 5650000, rate: 0.0025 }, { max: 5950000, rate: 0.005 },
+        { max: 6300000, rate: 0.0075 }, { max: 6750000, rate: 0.01 }, { max: 7500000, rate: 0.0125 },
+        { max: 8550000, rate: 0.015 }, { max: 9650000, rate: 0.0175 }, { max: 10050000, rate: 0.02 },
+        { max: 10350000, rate: 0.0225 }, { max: 10700000, rate: 0.025 }, { max: 11050000, rate: 0.03 },
+        { max: 11600000, rate: 0.035 }, { max: 12500000, rate: 0.04 }, { max: 13750000, rate: 0.05 },
+        { max: 15100000, rate: 0.06 }, { max: 16950000, rate: 0.07 }, { max: 19750000, rate: 0.08 },
+        { max: 24150000, rate: 0.09 }, { max: 26450000, rate: 0.10 }, { max: 28000000, rate: 0.11 },
         { max: 30050000, rate: 0.12 }
       ];
 
-      // TER Kategori B (TK/2, TK/3, K/1, K/2) monthly brackets
       const TER_KATEGORI_B = [
-        { max: 6200000, rate: 0 },
-        { max: 6500000, rate: 0.0025 },
-        { max: 6850000, rate: 0.005 },
-        { max: 7300000, rate: 0.0075 },
-        { max: 9200000, rate: 0.01 },
-        { max: 10750000, rate: 0.015 },
-        { max: 11250000, rate: 0.02 },
-        { max: 11600000, rate: 0.025 },
-        { max: 12600000, rate: 0.03 },
-        { max: 13600000, rate: 0.04 },
-        { max: 14950000, rate: 0.05 },
-        { max: 16400000, rate: 0.06 },
-        { max: 18450000, rate: 0.07 },
-        { max: 21850000, rate: 0.08 },
-        { max: 26000000, rate: 0.09 },
-        { max: 27700000, rate: 0.10 },
-        { max: 29350000, rate: 0.11 },
-        { max: 31450000, rate: 0.12 }
+        { max: 6200000, rate: 0 }, { max: 6500000, rate: 0.0025 }, { max: 6850000, rate: 0.005 },
+        { max: 7300000, rate: 0.0075 }, { max: 9200000, rate: 0.01 }, { max: 10750000, rate: 0.015 },
+        { max: 11250000, rate: 0.02 }, { max: 11600000, rate: 0.025 }, { max: 12600000, rate: 0.03 },
+        { max: 13600000, rate: 0.04 }, { max: 14950000, rate: 0.05 }, { max: 16400000, rate: 0.06 },
+        { max: 18450000, rate: 0.07 }, { max: 21850000, rate: 0.08 }, { max: 26000000, rate: 0.09 },
+        { max: 27700000, rate: 0.10 }, { max: 29350000, rate: 0.11 }, { max: 31450000, rate: 0.12 }
       ];
 
-      // TER Kategori C (K/3) monthly brackets
       const TER_KATEGORI_C = [
-        { max: 6600000, rate: 0 },
-        { max: 6950000, rate: 0.0025 },
-        { max: 7350000, rate: 0.005 },
-        { max: 7800000, rate: 0.0075 },
-        { max: 8850000, rate: 0.01 },
-        { max: 9800000, rate: 0.0125 },
-        { max: 10950000, rate: 0.015 },
-        { max: 11200000, rate: 0.0175 },
-        { max: 12050000, rate: 0.02 },
-        { max: 12950000, rate: 0.03 },
-        { max: 14150000, rate: 0.04 },
-        { max: 15550000, rate: 0.05 },
-        { max: 17050000, rate: 0.06 },
-        { max: 19500000, rate: 0.07 },
-        { max: 22700000, rate: 0.08 },
-        { max: 26600000, rate: 0.09 },
-        { max: 28100000, rate: 0.10 },
-        { max: 30100000, rate: 0.11 },
+        { max: 6600000, rate: 0 }, { max: 6950000, rate: 0.0025 }, { max: 7350000, rate: 0.005 },
+        { max: 7800000, rate: 0.0075 }, { max: 8850000, rate: 0.01 }, { max: 9800000, rate: 0.0125 },
+        { max: 10950000, rate: 0.015 }, { max: 11200000, rate: 0.0175 }, { max: 12050000, rate: 0.02 },
+        { max: 12950000, rate: 0.03 }, { max: 14150000, rate: 0.04 }, { max: 15550000, rate: 0.05 },
+        { max: 17050000, rate: 0.06 }, { max: 19500000, rate: 0.07 }, { max: 22700000, rate: 0.08 },
+        { max: 26600000, rate: 0.09 }, { max: 28100000, rate: 0.10 }, { max: 30100000, rate: 0.11 },
         { max: 32600000, rate: 0.12 }
       ];
 
@@ -1831,7 +2467,6 @@
         if ((shift && shift.overnight) || shiftEnd <= shiftStart) {
           shiftEnd.setDate(shiftEnd.getDate() + 1);
         }
-        // Khusus Jumat Shift 1 (non-overnight, pulang 17:00) -> lembur dimulai 17:30
         if (isFridayShift1(tapInDate, shift)) {
           shiftEnd.setMinutes(30);
         }
@@ -1844,12 +2479,10 @@
         if (isNaN(tapIn.getTime()) || isNaN(tapOut.getTime()) || tapOut <= tapIn) {
           return { earlyIn: false, lateOut: false, break30: false, breakMinutes: 0 };
         }
-        // Cegah false-positive lembur jika durasi kerja aktual < 1 jam (mis. salah tap in lalu langsung tap out)
         const sessionDurationMin = Math.floor((tapOut - tapIn) / 60000);
         if (sessionDurationMin < 60) {
           return { earlyIn: false, lateOut: false, break30: false, breakMinutes: 0 };
         }
-        // Khusus Hari Libur / Akhir Pekan: jika durasi >= 9 jam (540 mnt), otomatis aktifkan istirahat 60 mnt
         if (isHoliday) {
           const breakMinutes = sessionDurationMin >= 540 ? 60 : 0;
           return { earlyIn: false, lateOut: false, break30: false, breakMinutes };
@@ -1860,7 +2493,6 @@
         const earlyIn = earlyDiffMin >= 60;
         const lateOut = lateDiffMin >= 60;
         const fridayS1 = isFridayShift1(tapIn, shift);
-        // Hanya auto-ON istirahat 30 mnt jika memang ada lembur (earlyIn atau lateOut) dan bukan Jumat Shift 1
         const hasOvertime = earlyIn || lateOut;
         const break30 = hasOvertime && !fridayS1;
         return { earlyIn, lateOut, break30, breakMinutes: break30 ? 30 : 0 };
@@ -1873,10 +2505,22 @@
 
         const sessionDurationMin = Math.floor((tapOut - tapIn) / 60000);
         if (isHoliday) {
-          return Math.max(0, Math.round((tapOut - tapIn) / 60000));
+          // Pembulatan Tap In ke atas (ceil) ke kelipatan 1 jam
+          const roundedIn = new Date(tapIn.getTime());
+          if (roundedIn.getMinutes() > 0 || roundedIn.getSeconds() > 0 || roundedIn.getMilliseconds() > 0) {
+            roundedIn.setHours(roundedIn.getHours() + 1, 0, 0, 0);
+          } else {
+            roundedIn.setMinutes(0, 0, 0);
+          }
+
+          // Pembulatan Tap Out ke bawah (floor) ke kelipatan 1 jam
+          const roundedOut = new Date(tapOut.getTime());
+          roundedOut.setMinutes(0, 0, 0);
+
+          if (roundedOut <= roundedIn) return 0;
+          return Math.round((roundedOut - roundedIn) / 60000);
         }
 
-        // Jika total durasi dari Tap In ke Tap Out kurang dari 1 jam, lembur = 0 menit
         if (sessionDurationMin < 60) return 0;
 
         const { shiftStart, shiftEnd } = getShiftBounds(tapIn, shift);
@@ -2022,7 +2666,7 @@
             { earlyIn: autoFlags.earlyIn, lateOut: autoFlags.lateOut }
           );
 
-          state.logs.push({
+          const newLog = {
             id: 'log_' + Date.now(),
             date: toLocalDateStr(tapInDate),
             shiftId: shift.id,
@@ -2041,7 +2685,8 @@
             overtimeMinutes: otMin,
             photoIn: state.activeSession.photoIn || null,
             photoOut: pendingPhotoDataUrl || null
-          });
+          };
+          state.logs.push(newLog);
 
           state.activeSession = null;
           state.disposableShift = null;
@@ -2051,6 +2696,7 @@
           document.getElementById('isHolidayToggle').checked = false;
           applyHolidayGoldAccent();
           saveState();
+          syncInsertOvertime(newLog);
           renderAll();
           showToast(isHoliday ? 'Tap Out! Lembur libur: ' + formatDurationHM(otMin) : 'Absen berhasil disimpan ke Riwayat.');
         }
@@ -2161,12 +2807,13 @@
         }, 2800);
       }
 
-      function openConfirm(title, message, onConfirm, okLabel, cancelLabel) {
+      function openConfirm(title, message, onConfirm, okLabel, cancelLabel, onCancel) {
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = message;
         document.getElementById('confirmOkBtn').textContent = okLabel || 'Hapus';
         document.getElementById('confirmCancelBtn').textContent = cancelLabel || 'Batal';
         confirmCallback = onConfirm;
+        activeConfirmCancelHandler = typeof onCancel === 'function' ? onCancel : null;
         const modal = document.getElementById('confirmModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -2177,6 +2824,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         confirmCallback = null;
+        activeConfirmCancelHandler = null;
       }
 
       // =======================================================================
@@ -2374,7 +3022,6 @@
 
         const list = document.getElementById('historyList');
 
-        // Build active "Sedang Bekerja" card if session is active in the viewed period
         let activeCardHtml = '';
         if (state.activeSession) {
           const activeInDate = new Date(state.activeSession.tapInIso);
@@ -2440,7 +3087,6 @@
           return;
         }
 
-        // Hitung jumlah absen per tanggal untuk deteksi duplikat (abnormal)
         const dateCounts = {};
         state.logs.forEach(l => {
           if (l && l.date) dateCounts[l.date] = (dateCounts[l.date] || 0) + 1;
@@ -2858,13 +3504,11 @@
         const prevTab = currentTab;
         if (target === prevTab) return;
 
-        // Selalu tutup form Custom Shift di Home saat berpindah tab
         const customForm = document.getElementById('homeCustomShiftForm');
         if (customForm && !customForm.classList.contains('hidden')) {
           customForm.classList.add('hidden');
         }
 
-        // Hanya pertahankan periode cut-off saat berpindah antara Riwayat dan Slip Gaji (rincian)
         const stayInPeriodTabs =
           (prevTab === 'riwayat' && target === 'rincian') ||
           (prevTab === 'rincian' && target === 'riwayat');
@@ -2893,7 +3537,6 @@
       // 10. EVENT LISTENERS
       // =======================================================================
       function bindEvents() {
-        // Bottom Nav Tabs
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-tab');
@@ -2906,7 +3549,6 @@
           });
         });
 
-        // Unsaved Settings Modal Actions
         document.getElementById('unsavedSaveBtn').addEventListener('click', () => {
           const target = pendingTargetTab;
           closeUnsavedModal();
@@ -2922,11 +3564,9 @@
         });
         document.getElementById('unsavedCancelBtn').addEventListener('click', closeUnsavedModal);
 
-        // Theme Toggles
         document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
         document.getElementById('settingsThemeToggleBtn').addEventListener('click', toggleTheme);
 
-        // Reset Data
         document.getElementById('resetDataBtn').addEventListener('click', () => {
           openConfirm('Reset Semua Data', 'Semua pengaturan, shift custom, foto, dan riwayat lembur akan dihapus permanen.', () => {
             state = getDefaultState();
@@ -2941,7 +3581,6 @@
           });
         });
 
-        // Header Badge: Jika sudah login buka Namecard Profil, jika belum buka Masuk
         document.getElementById('employeeIdBtn').addEventListener('click', () => {
           if (currentAuthSession && currentAuthSession.user) {
             openNamecardModal();
@@ -2966,10 +3605,81 @@
           showToast('ID Karyawan disimpan.');
         });
 
-        // Auth & Profile Modal Events
         document.getElementById('settingsOpenLoginBtn').addEventListener('click', () => openAuthModal('login'));
         document.getElementById('settingsOpenRegisterBtn').addEventListener('click', () => openAuthModal('register'));
         document.getElementById('settingsOpenProfileBtn').addEventListener('click', openProfileModal);
+        document.getElementById('settingsOpenAdminBtn').addEventListener('click', openAdminPanelModal);
+        document.getElementById('closeAdminPanelBtn').addEventListener('click', closeAdminPanelModal);
+        document.getElementById('adminPanelModal').addEventListener('click', (e) => {
+          if (e.target.id === 'adminPanelModal') closeAdminPanelModal();
+        });
+        document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminPanelData);
+        document.getElementById('adminExportXlsxBtn').addEventListener('click', exportAdminXlsx);
+        document.getElementById('adminSearchInput').addEventListener('input', renderAdminPanelContent);
+        document.getElementById('adminStartDate').addEventListener('change', renderAdminPanelContent);
+        document.getElementById('adminEndDate').addEventListener('change', renderAdminPanelContent);
+        document.getElementById('adminTabDetailBtn').addEventListener('click', () => setAdminTab('detail'));
+        document.getElementById('adminTabSummaryBtn').addEventListener('click', () => setAdminTab('summary'));
+        document.getElementById('adminTabUsersBtn').addEventListener('click', () => setAdminTab('users'));
+
+        document.getElementById('adminPanelContent').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-admin-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-admin-action');
+          const userId = btn.getAttribute('data-user-id');
+          const label = btn.getAttribute('data-user-label') || 'akun ini';
+          if (action === 'reset-pw') {
+            openAdminResetPwModal(userId, label);
+          } else if (action === 'delete-user') {
+            openConfirm(
+              'Hapus Akun User',
+              'Yakin ingin menghapus akun "' + label + '" secara permanen?',
+              async () => {
+                try {
+                  await callAdminUsersFunction({ action: 'delete_user', user_id: userId });
+                  adminUsersCache = adminUsersCache.filter(u => u.id !== userId);
+                  renderAdminPanelContent();
+                  showToast('Akun berhasil dihapus.');
+                } catch (err) {
+                  showToast('Gagal hapus akun: ' + (err.message || err));
+                }
+              },
+              'Hapus',
+              'Batal'
+            );
+          }
+        });
+
+        document.getElementById('closeAdminResetPwModalBtn').addEventListener('click', closeAdminResetPwModal);
+        document.getElementById('cancelAdminResetPwBtn').addEventListener('click', closeAdminResetPwModal);
+        document.getElementById('adminResetPwModal').addEventListener('click', (e) => {
+          if (e.target.id === 'adminResetPwModal') closeAdminResetPwModal();
+        });
+        document.getElementById('adminResetPwForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const userId = document.getElementById('adminResetPwUserId').value;
+          const newPassword = document.getElementById('adminResetPwInput').value || '';
+          const submitBtn = document.getElementById('submitAdminResetPwBtn');
+          if (!userId || newPassword.length < 6) {
+            showToast('Password minimal 6 karakter.');
+            return;
+          }
+          submitBtn.disabled = true;
+          try {
+            await callAdminUsersFunction({
+              action: 'reset_password',
+              user_id: userId,
+              new_password: newPassword
+            });
+            closeAdminResetPwModal();
+            showToast('Password berhasil direset.');
+          } catch (err) {
+            showToast('Gagal reset password: ' + (err.message || err));
+          } finally {
+            submitBtn.disabled = false;
+          }
+        });
+
         document.getElementById('settingsLogoutBtn').addEventListener('click', () => {
           if (isCloudSyncing || hasUnsyncedChanges) {
             openConfirm(
@@ -3051,6 +3761,7 @@
               currentAuthSession = data.session;
               closeAuthModal();
               renderAuthUI();
+              checkIsPmcAdmin();
               const cloudData = await pullStateFromCloud();
               await handlePostAuthDataSync(cloudData);
             }
@@ -3081,16 +3792,13 @@
           showToast('Profil diperbarui.');
         });
 
-        // Shift Select
         document.getElementById('activeShiftSelect').addEventListener('change', (e) => {
           state.selectedShiftId = e.target.value;
           saveState();
         });
 
-        // Holiday Toggle -> Dynamic Gold Accent
         document.getElementById('isHolidayToggle').addEventListener('change', applyHolidayGoldAccent);
 
-        // Disposable Custom Shift
         const customForm = document.getElementById('homeCustomShiftForm');
         document.getElementById('toggleCustomShiftBtn').addEventListener('click', () => {
           customForm.classList.toggle('hidden');
@@ -3118,7 +3826,6 @@
           renderHome();
         });
 
-        // Tap Action & Photo Popover
         document.getElementById('tapActionBtn').addEventListener('click', () => {
           if (state.activeSession) {
             const nowStr = formatTimeHHMM(new Date().toISOString());
@@ -3170,6 +3877,7 @@
             openPhotoPreview(state.activeSession.photoIn, 'Foto Tap In (' + formatTimeHHMM(state.activeSession.tapInIso) + ')', false);
           }
         });
+
         const photoMenuBtn = document.getElementById('photoMenuBtn');
         const photoPopover = document.getElementById('photoSourcePopover');
         photoMenuBtn.addEventListener('click', (e) => {
@@ -3192,7 +3900,6 @@
           }
         });
 
-        // Photo Preview Modal Events
         document.getElementById('zoomInPhotoBtn').addEventListener('click', () => setPhotoZoom(photoZoomScale + 0.5));
         document.getElementById('zoomOutPhotoBtn').addEventListener('click', () => setPhotoZoom(photoZoomScale - 0.5));
         document.getElementById('closePhotoPreviewBtn').addEventListener('click', () => closePhotoPreview(false));
@@ -3287,7 +3994,6 @@
           }
         });
 
-        // History Navigation & Actions
         function shiftPeriod(delta) {
           historyPeriodOffset += delta;
           renderHome();
@@ -3301,7 +4007,6 @@
         document.getElementById('closeManualModalBtn').addEventListener('click', closeManualModal);
         document.getElementById('cancelManualBtn').addEventListener('click', closeManualModal);
 
-        // Update default Tap In/Out time when changing shift in Manual Entry (new entry only)
         document.getElementById('manualShift').addEventListener('change', (e) => {
           const val = e.target.value;
           toggleManualCustomShiftUI(val === '__manual__');
@@ -3310,7 +4015,6 @@
           }
         });
 
-        // Manual Entry Photo Handlers (BOTH Kamera & Galeri for In and Out)
         ['manualPhotoInCamera', 'manualPhotoInGallery'].forEach(id => {
           document.getElementById(id).addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
@@ -3350,7 +4054,6 @@
           if (manualPhotoOutDataUrl) openPhotoPreview(manualPhotoOutDataUrl, 'Foto Tap Out', false);
         });
 
-        // Manual Entry Form Submit
         document.getElementById('manualEntryForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const editId = document.getElementById('editLogId').value;
@@ -3364,86 +4067,102 @@
           const breakMinsVal = Math.max(0, Number(document.getElementById('manualBreakMinutes').value) || 0);
           const totalBreakMinutes = Math.round(breakHoursVal * 60 + breakMinsVal);
 
-          let shift;
-          if (shiftId === '__manual__') {
-            const cName = document.getElementById('manualCustomShiftName').value.trim() || 'Shift Manual';
-            const cStart = document.getElementById('manualCustomShiftStart').value || inStr || '08:00';
-            const cEnd = document.getElementById('manualCustomShiftEnd').value || outStr || '17:00';
-            const cOvernight = document.getElementById('manualCustomShiftOvernight').checked;
-            shift = {
-              id: 'manual_' + Date.now(),
-              name: cName,
-              start: cStart,
-              end: cEnd,
-              overnight: cOvernight
-            };
-          } else {
-            shift = state.shifts.find(s => s.id === shiftId) || getShiftsForActiveWorkDays()[0];
-          }
-          const dp = dateStr.split('-').map(Number);
-          const ip = inStr.split(':').map(Number);
-          const op = outStr.split(':').map(Number);
-          const tapInDate = new Date(dp[0], dp[1] - 1, dp[2], ip[0], ip[1], 0, 0);
-          let tapOutDate = new Date(dp[0], dp[1] - 1, dp[2], op[0], op[1], 0, 0);
-          if (tapOutDate <= tapInDate) tapOutDate.setDate(tapOutDate.getDate() + 1);
+          const saveManualEntry = () => {
+            let shift;
+            if (shiftId === '__manual__') {
+              const cName = document.getElementById('manualCustomShiftName').value.trim() || 'Shift Manual';
+              const cStart = document.getElementById('manualCustomShiftStart').value || inStr || '08:00';
+              const cEnd = document.getElementById('manualCustomShiftEnd').value || outStr || '17:00';
+              const cOvernight = document.getElementById('manualCustomShiftOvernight').checked;
+              shift = {
+                id: 'manual_' + Date.now(),
+                name: cName,
+                start: cStart,
+                end: cEnd,
+                overnight: cOvernight
+              };
+            } else {
+              shift = state.shifts.find(s => s.id === shiftId) || getShiftsForActiveWorkDays()[0];
+            }
+            const dp = dateStr.split('-').map(Number);
+            const ip = inStr.split(':').map(Number);
+            const op = outStr.split(':').map(Number);
+            const tapInDate = new Date(dp[0], dp[1] - 1, dp[2], ip[0], ip[1], 0, 0);
+            let tapOutDate = new Date(dp[0], dp[1] - 1, dp[2], op[0], op[1], 0, 0);
+            if (tapOutDate <= tapInDate) tapOutDate.setDate(tapOutDate.getDate() + 1);
 
-          if (editId) {
-            const log = state.logs.find(l => l.id === editId);
-            if (log) {
+            if (editId) {
+              const log = state.logs.find(l => l.id === editId);
+              if (log) {
+                const autoFlags = getAutoOvertimeFlags(tapInDate.toISOString(), tapOutDate.toISOString(), shift, isHoliday);
+                const hasManualBreakInput = document.getElementById('manualBreakHours').value !== '' || document.getElementById('manualBreakMinutes').value !== '';
+                const finalBreakMinutes = hasManualBreakInput ? totalBreakMinutes : autoFlags.breakMinutes;
+                log.date = dateStr;
+                log.shiftId = shift.id;
+                log.shiftName = shift.name;
+                log.shiftStart = shift.start;
+                log.shiftEnd = shift.end;
+                log.shiftOvernight = !!shift.overnight;
+                log.tapInIso = tapInDate.toISOString();
+                log.tapOutIso = tapOutDate.toISOString();
+                log.isHoliday = isHoliday;
+                log.note = note;
+                log.breakMinutes = finalBreakMinutes;
+                log.break30 = finalBreakMinutes === 30;
+                log.photoIn = manualPhotoInDataUrl || null;
+                log.photoOut = manualPhotoOutDataUrl || null;
+                recomputeLogOvertime(log);
+                syncUpdateOvertime(log);
+              }
+            } else {
               const autoFlags = getAutoOvertimeFlags(tapInDate.toISOString(), tapOutDate.toISOString(), shift, isHoliday);
               const hasManualBreakInput = document.getElementById('manualBreakHours').value !== '' || document.getElementById('manualBreakMinutes').value !== '';
               const finalBreakMinutes = hasManualBreakInput ? totalBreakMinutes : autoFlags.breakMinutes;
-              log.date = dateStr;
-              log.shiftId = shift.id;
-              log.shiftName = shift.name;
-              log.shiftStart = shift.start;
-              log.shiftEnd = shift.end;
-              log.shiftOvernight = !!shift.overnight;
-              log.tapInIso = tapInDate.toISOString();
-              log.tapOutIso = tapOutDate.toISOString();
-              log.isHoliday = isHoliday;
-              log.note = note;
-              log.breakMinutes = finalBreakMinutes;
-              log.break30 = finalBreakMinutes === 30;
-              log.photoIn = manualPhotoInDataUrl || null;
-              log.photoOut = manualPhotoOutDataUrl || null;
-              recomputeLogOvertime(log);
+              const newLog = {
+                id: 'log_' + Date.now(),
+                date: dateStr,
+                shiftId: shift.id,
+                shiftName: shift.name,
+                shiftStart: shift.start,
+                shiftEnd: shift.end,
+                shiftOvernight: !!shift.overnight,
+                tapInIso: tapInDate.toISOString(),
+                tapOutIso: tapOutDate.toISOString(),
+                isHoliday,
+                note,
+                earlyIn: autoFlags.earlyIn,
+                lateOut: autoFlags.lateOut,
+                break30: finalBreakMinutes === 30,
+                breakMinutes: finalBreakMinutes,
+                overtimeMinutes: 0,
+                photoIn: manualPhotoInDataUrl || null,
+                photoOut: manualPhotoOutDataUrl || null
+              };
+              recomputeLogOvertime(newLog);
+              state.logs.push(newLog);
+              syncInsertOvertime(newLog);
             }
-          } else {
-            const autoFlags = getAutoOvertimeFlags(tapInDate.toISOString(), tapOutDate.toISOString(), shift, isHoliday);
-            const hasManualBreakInput = document.getElementById('manualBreakHours').value !== '' || document.getElementById('manualBreakMinutes').value !== '';
-            const finalBreakMinutes = hasManualBreakInput ? totalBreakMinutes : autoFlags.breakMinutes;
-            const newLog = {
-              id: 'log_' + Date.now(),
-              date: dateStr,
-              shiftId: shift.id,
-              shiftName: shift.name,
-              shiftStart: shift.start,
-              shiftEnd: shift.end,
-              shiftOvernight: !!shift.overnight,
-              tapInIso: tapInDate.toISOString(),
-              tapOutIso: tapOutDate.toISOString(),
-              isHoliday,
-              note,
-              earlyIn: autoFlags.earlyIn,
-              lateOut: autoFlags.lateOut,
-              break30: finalBreakMinutes === 30,
-              breakMinutes: finalBreakMinutes,
-              overtimeMinutes: 0,
-              photoIn: manualPhotoInDataUrl || null,
-              photoOut: manualPhotoOutDataUrl || null
-            };
-            recomputeLogOvertime(newLog);
-            state.logs.push(newLog);
-          }
 
-          saveState();
-          closeManualModal();
-          renderAll();
-          showToast(editId ? 'Riwayat diperbarui.' : 'Input manual ditambahkan.');
+            saveState();
+            closeManualModal();
+            renderAll();
+            showToast(editId ? 'Riwayat diperbarui.' : 'Input manual ditambahkan.');
+          };
+
+          const hasSameDateLog = state.logs.some(l => l && l.date === dateStr && l.id !== editId);
+          if (hasSameDateLog) {
+            openConfirm(
+              'Absen Ganda Terdeteksi',
+              'Sudah ada riwayat absen di tanggal ' + formatShortDateID(dateStr) + '. Tetap lanjutkan?',
+              saveManualEntry,
+              'Lanjutkan',
+              'Tidak'
+            );
+            return;
+          }
+          saveManualEntry();
         });
 
-        // History List Delegation
         document.getElementById('historyList').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-action]');
           if (!btn) return;
@@ -3455,19 +4174,27 @@
           const id = btn.getAttribute('data-id');
           const log = state.logs.find(l => l.id === id);
           if (!log) return;
+
           if (action === 'set-break') {
             const mins = Math.max(0, Number(btn.getAttribute('data-minutes')) || 0);
             log.breakMinutes = mins;
             log.break30 = mins === 30;
             saveState();
+            syncUpdateOvertime(log);
             renderHome();
             renderHistory();
-          } else if (action === 'edit-log') {
+            return;
+          }
+
+          if (action === 'edit-log') {
             openManualModal(log);
           } else if (action === 'delete-log') {
-            openConfirm('Hapus Riwayat', 'Hapus catatan absen tanggal ' + formatShortDateID(log.date) + '?', () => {
+            openConfirm('Hapus Riwayat', 'Yakin ingin menghapus catatan lembur ini?', () => {
+              const supaId = log.supabaseId || null;
+              const localId = log.id;
               state.logs = state.logs.filter(l => l.id !== id);
               saveState();
+              if (supaId) syncDeleteOvertime(supaId, localId);
               renderAll();
               showToast('Riwayat dihapus.');
             });
@@ -3475,44 +4202,41 @@
         });
 
         document.getElementById('historyList').addEventListener('change', (e) => {
-          const input = e.target;
-          const action = input.getAttribute('data-action');
-          const id = input.getAttribute('data-id');
+          const inp = e.target;
+          const action = inp.getAttribute('data-action');
+          const id = inp.getAttribute('data-id');
+          if (!action || !id) return;
           const log = state.logs.find(l => l.id === id);
           if (!log) return;
-          if (action === 'toggle-early') {
-            log.earlyIn = input.checked;
-            recomputeLogOvertime(log);
-          } else if (action === 'toggle-late') {
-            log.lateOut = input.checked;
-            recomputeLogOvertime(log);
-          }
+
+          if (action === 'toggle-early') log.earlyIn = inp.checked;
+          if (action === 'toggle-late') log.lateOut = inp.checked;
+          recomputeLogOvertime(log);
           saveState();
+          syncUpdateOvertime(log);
           renderHome();
           renderHistory();
         });
 
-        // Export CSV
         document.getElementById('exportCsvBtn').addEventListener('click', () => {
           const range = getCutoffRange(historyPeriodOffset);
           const logs = getLogsInRange(range);
           if (!logs.length) {
-            showToast('Tidak ada data untuk diekspor.');
+            showToast('Tidak ada data di periode ini.');
             return;
           }
-          const rows = [['Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Hari Libur', 'Early In', 'Late Out', 'Istirahat (mnt)', 'Durasi Lembur (mnt)', 'Upah Lembur (Rp)', 'Catatan']];
+          const rows = [['Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Hari Libur', 'Istirahat (Menit)', 'Lembur Efektif (Menit)', 'Estimasi Upah (Rp)', 'Catatan']];
           logs.forEach(log => {
             const eff = getEffectiveOvertimeMinutes(log);
             const pay = calculateOvertimePay(eff, !!log.isHoliday);
+            const brk = getLogBreakMinutes(log);
             rows.push([
               log.date,
-              log.shiftName || '',
+              '"' + String(log.shiftName || '').replace(/"/g, '""') + '"',
               formatTimeHHMM(log.tapInIso),
               formatTimeHHMM(log.tapOutIso),
               log.isHoliday ? 'Ya' : 'Tidak',
-              log.earlyIn ? 'Ya' : 'Tidak',
-              log.lateOut ? 'Ya' : 'Tidak',
-              String(getLogBreakMinutes(log)),
+              String(brk),
               String(eff),
               String(pay),
               '"' + String(log.note || '').replace(/"/g, '""') + '"'
@@ -3523,15 +4247,14 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'catat_lembur_' + toLocalDateStr(range.endDate) + '.csv';
+          a.download = 'lembur_' + range.label.replace(/\s+/g, '_') + '.csv';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast('CSV berhasil diunduh.');
+          showToast('File CSV berhasil diunduh.');
         });
 
-        // Settings Inputs
         ['settingGajiPokok', 'settingTunjangan', 'settingTunjanganTidakTetap'].forEach(id => {
           const el = document.getElementById(id);
           el.addEventListener('input', () => {
@@ -3540,51 +4263,26 @@
             updateSaveSettingsBtnState();
           });
         });
-        ['settingCutoff'].forEach(id => {
-          document.getElementById(id).addEventListener('input', updateSaveSettingsBtnState);
+
+        ['settingPtkpStatus', 'settingBpjsTkEnabled', 'settingBpjsKesEnabled', 'settingPph21Enabled', 'settingCutoff'].forEach(id => {
+          const el = document.getElementById(id);
+          el.addEventListener('change', updateSaveSettingsBtnState);
+          el.addEventListener('input', updateSaveSettingsBtnState);
         });
-        ['settingPtkpStatus', 'settingBpjsTkEnabled', 'settingBpjsKesEnabled', 'settingPph21Enabled'].forEach(id => {
-          document.getElementById(id).addEventListener('change', updateSaveSettingsBtnState);
-        });
+
         document.getElementById('settingHariKerja').addEventListener('change', (e) => {
+          renderShiftMasterList(Number(e.target.value));
           updateSaveSettingsBtnState();
-          renderShiftMasterList(Number(e.target.value) === 6 ? 6 : 5);
         });
 
         document.getElementById('saveSettingsBtn').addEventListener('click', () => {
           saveSettingsFromInputs();
-          showToast('Perubahan berhasil disimpan.');
+          showToast('Pengaturan gaji & cut-off disimpan.');
         });
 
-        // Master Shift Modal & List Actions
         document.getElementById('openAddShiftModalBtn').addEventListener('click', () => openShiftModal(null));
         document.getElementById('closeShiftModalBtn').addEventListener('click', closeShiftModal);
         document.getElementById('cancelShiftModalBtn').addEventListener('click', closeShiftModal);
-        document.getElementById('shiftModal').addEventListener('click', (e) => {
-          if (e.target.id === 'shiftModal') closeShiftModal();
-        });
-
-        document.getElementById('shiftMasterList').addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-action]');
-          if (!btn) return;
-          const action = btn.getAttribute('data-action');
-          const id = btn.getAttribute('data-id');
-          const shift = state.shifts.find(s => s.id === id);
-          if (!shift) return;
-
-          if (action === 'edit-shift') {
-            openShiftModal(shift);
-          } else if (action === 'delete-shift') {
-            openConfirm('Hapus Shift', 'Hapus "' + shift.name + '" dari Master Shift?', () => {
-              state.shifts = state.shifts.filter(s => s.id !== id);
-              const remaining = getShiftsForActiveWorkDays();
-              if (state.selectedShiftId === id && remaining.length) state.selectedShiftId = remaining[0].id;
-              saveState();
-              renderAll();
-              showToast('Shift dihapus.');
-            });
-          }
-        });
 
         document.getElementById('shiftForm').addEventListener('submit', (e) => {
           e.preventDefault();
@@ -3595,28 +4293,69 @@
           const overnight = document.getElementById('shiftOvernightInput').checked;
           if (!name || !start || !end) return;
 
-          const activeDays = Number(state.settings.hariKerja) === 6 ? 6 : 5;
           if (editId) {
-            const s = state.shifts.find(item => item.id === editId);
-            if (s) { s.name = name; s.start = start; s.end = end; s.overnight = overnight; }
+            const s = state.shifts.find(x => x.id === editId);
+            if (s) {
+              s.name = name;
+              s.start = start;
+              s.end = end;
+              s.overnight = overnight;
+            }
+            showToast('Shift diperbarui.');
           } else {
-            state.shifts.push({ id: 'shift_' + Date.now(), name, start, end, overnight, workDays: activeDays });
+            const activeWorkDays = Number(document.getElementById('settingHariKerja').value) === 6 ? 6 : 5;
+            state.shifts.push({ id: 'shift_' + Date.now(), name, start, end, overnight, workDays: activeWorkDays });
+            showToast('Shift baru ditambahkan.');
           }
+
           saveState();
           closeShiftModal();
-          renderAll();
-          showToast(editId ? 'Shift diperbarui.' : 'Shift baru ditambahkan.');
+          renderHome();
+          renderShiftMasterList(Number(document.getElementById('settingHariKerja').value));
         });
 
-        // Confirm Modal
-        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
-        document.getElementById('confirmOkBtn').addEventListener('click', () => {
-          if (typeof confirmCallback === 'function') confirmCallback();
+        document.getElementById('shiftMasterList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+          if (action === 'edit-shift') {
+            const s = state.shifts.find(x => x.id === id);
+            if (s) openShiftModal(s);
+          } else if (action === 'delete-shift') {
+            const targetShift = state.shifts.find(x => x.id === id);
+            const targetDays = targetShift && Number(targetShift.workDays) === 6 ? 6 : 5;
+            const sameDayShifts = state.shifts.filter(x => (Number(x.workDays) === 6 ? 6 : 5) === targetDays);
+            if (sameDayShifts.length <= 1) {
+              showToast('Minimal harus ada 1 shift untuk skema ini.');
+              return;
+            }
+            openConfirm('Hapus Shift', 'Yakin ingin menghapus shift ini dari Master Shift?', () => {
+              state.shifts = state.shifts.filter(s => s.id !== id);
+              if (state.selectedShiftId === id) state.selectedShiftId = getShiftsForActiveWorkDays(targetDays)[0].id;
+              saveState();
+              renderHome();
+              renderShiftMasterList(Number(document.getElementById('settingHariKerja').value));
+              showToast('Shift dihapus.');
+            });
+          }
+        });
+
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+          const onCancel = activeConfirmCancelHandler;
           closeConfirm();
+          if (onCancel) onCancel();
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (cb) cb();
         });
       }
 
-      // Initialize App & Restore Supabase Session
+      // =======================================================================
+      // 11. INIT
+      // =======================================================================
       renderAll();
       bindEvents();
       tickClock();
@@ -3624,17 +4363,36 @@
 
       if (supabaseClient) {
         supabaseClient.auth.getSession().then(async ({ data }) => {
-          currentAuthSession = data && data.session ? data.session : null;
+          currentAuthSession = data ? data.session : null;
           renderAuthUI();
           if (currentAuthSession) {
+            checkIsPmcAdmin();
             const cloudData = await pullStateFromCloud();
             if (cloudData) {
-              state = mergeCloudDataIntoLocal(state, cloudData);
+              state = mergeCloudDataIntoLocal(getDefaultState(), cloudData);
               safeSetStorage(state);
               hasUnsyncedChanges = false;
-              updateSyncBadge();
               renderAll();
             }
+            flushOvertimeRetryQueue();
+          }
+        });
+
+        window.addEventListener('online', () => {
+          flushOvertimeRetryQueue();
+        });
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          currentAuthSession = session;
+          renderAuthUI();
+          if (session) {
+            checkIsPmcAdmin();
+            flushOvertimeRetryQueue();
+          } else {
+            isPmcAdmin = false;
+            adminLogsCache = [];
+            adminSummaryCache = [];
+            adminUsersCache = [];
           }
         });
       }
