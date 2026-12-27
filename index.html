@@ -1098,7 +1098,7 @@
   </div>
 
   <!-- ==================== MODAL PREVIEW FOTO UKURAN PENUH ==================== -->
-  <div id="photoPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+  <div id="photoPreviewModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm flex flex-col items-center gap-3">
       <div class="w-full flex items-center justify-between">
         <span id="photoPreviewTitle" class="text-xs font-bold text-white">Foto Bukti</span>
@@ -1156,7 +1156,7 @@
       <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-card border border-white/10 shrink-0">
         <button id="adminTabDetailBtn" type="button" class="py-1.5 rounded-lg text-[11px] font-bold bg-gold text-white transition-colors">Data Lembur</button>
         <button id="adminTabSummaryBtn" type="button" class="py-1.5 rounded-lg text-[11px] font-semibold text-neutral-400 hover:text-white transition-colors">Data Individu</button>
-        <button id="adminTabUsersBtn" type="button" class="py-1.5 rounded-lg text-[11px] font-semibold text-neutral-400 hover:text-white transition-colors">Kelola Akun</button>
+        <button id="adminTabUsersBtn" type="button" class="py-1.5 rounded-lg text-[11px] font-semibold text-neutral-400 hover:text-white transition-colors">Kelola Pengguna</button>
       </div>
 
       <!-- Content Area -->
@@ -1726,12 +1726,28 @@
       // 1D. ADMIN EDGE FUNCTION (admin-users)
       // =======================================================================
       async function callAdminUsersFunction(payload) {
-        if (!supabaseClient || !currentAuthSession) {
-          throw new Error('Sesi login tidak ditemukan.');
+        if (!supabaseClient) {
+          throw new Error('Koneksi Supabase tidak tersedia.');
         }
+
+        let token = '';
         const { data: sessionData } = await supabaseClient.auth.getSession();
-        const token = sessionData && sessionData.session ? sessionData.session.access_token : '';
-        if (!token) throw new Error('Token sesi tidak ditemukan.');
+        if (sessionData && sessionData.session && sessionData.session.access_token) {
+          token = sessionData.session.access_token;
+          currentAuthSession = sessionData.session;
+        } else if (currentAuthSession && currentAuthSession.access_token) {
+          token = currentAuthSession.access_token;
+        }
+
+        if (!token) {
+          const { data: refreshed } = await supabaseClient.auth.refreshSession();
+          if (refreshed && refreshed.session && refreshed.session.access_token) {
+            currentAuthSession = refreshed.session;
+            token = refreshed.session.access_token;
+          }
+        }
+
+        if (!token) throw new Error('Token sesi tidak ditemukan. Silakan masuk ulang.');
 
         const res = await fetch(SUPABASE_URL + '/functions/v1/admin-users', {
           method: 'POST',
