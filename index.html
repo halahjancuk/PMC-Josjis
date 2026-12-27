@@ -36,6 +36,9 @@
   <!-- SheetJS with Styling (Export .xlsx 2 sheet + warna teks merah hari libur) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
+  <!-- JSZip (Export 1 file .zip berisi .xlsx + folder foto per user) -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -1167,7 +1170,7 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
           </svg>
-          <span>Download file Excel data lembur</span>
+          <span>Download ZIP (Excel + Foto per User)</span>
         </button>
       </div>
     </div>
@@ -1235,6 +1238,8 @@
       let adminUsersCache = [];
       const STORAGE_KEY = 'catat_lembur_pwa_v1';
       const RETRY_QUEUE_KEY = 'pmc_overtime_retry_queue_v1';
+      const PHOTO_BUCKET = 'pmc-photos';
+      const signedUrlCache = new Map();
       let isFlushingRetryQueue = false;
       let memoryStore = null;
       let historyPeriodOffset = 0;
@@ -1397,6 +1402,25 @@
         }
       }
 
+      async function pullStateFromCloud() {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return null;
+        try {
+          const { data, error } = await supabaseClient
+            .from('pmc_user_data')
+            .select('data')
+            .eq('user_id', currentAuthSession.user.id)
+            .maybeSingle();
+          if (error) {
+            console.error('Pull state dari cloud gagal:', error.message);
+            return null;
+          }
+          return (data && data.data) ? data.data : null;
+        } catch (err) {
+          console.error('Pull state dari cloud error:', err);
+          return null;
+        }
+      }
+
       function hasMeaningfulLocalData(localState) {
         if (!localState || typeof localState !== 'object') return false;
         if (Array.isArray(localState.logs) && localState.logs.length > 0) return true;
@@ -1442,8 +1466,68 @@
       }
 
       // =======================================================================
-      // 1C. SINKRONISASI TABEL public.overtime_logs (SUPABASE) + RETRY QUEUE
+      // 1B2. SUPABASE STORAGE HELPERS (pmc-photos, private bucket + signed URL)
       // =======================================================================
+      function sanitizeFileSegment(str) {
+        return String(str || 'user')
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]+/g, '_')
+          .replace(/^_+|_+$/g, '') || 'user';
+      }
+
+      function isStoragePath(val) {
+        return typeof val === 'string' && val.length > 0 && !val.startsWith('data:') && !val.startsWith('http');
+      }
+
+      async function uploadProofPhoto(kind, idTag, dataUrl) {
+        if (!dataUrl || isStoragePath(dataUrl) || dataUrl.startsWith('http')) return dataUrl || null;
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return dataUrl;
+        try {
+          const uid = currentAuthSession.user.id;
+          const cleanTag = sanitizeFileSegment(idTag);
+          const path = uid + '/' + cleanTag + '_' + kind + '.jpg';
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          const { error } = await supabaseClient.storage
+            .from(PHOTO_BUCKET)
+            .upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+          if (error) {
+            console.error('Upload foto ke pmc-photos gagal:', error.message);
+            return dataUrl;
+          }
+          signedUrlCache.delete(path);
+          return path;
+        } catch (err) {
+          console.error('Upload foto error:', err);
+          return dataUrl;
+        }
+      }
+
+      async function resolvePhotoUrl(pathOrUrl) {
+        if (!pathOrUrl) return '';
+        if (pathOrUrl.startsWith('data:') || pathOrUrl.startsWith('http')) return pathOrUrl;
+        if (!supabaseClient) return '';
+        const cached = signedUrlCache.get(pathOrUrl);
+        if (cached && cached.exp > Date.now()) return cached.url;
+        try {
+          const { data, error } = await supabaseClient.storage
+            .from(PHOTO_BUCKET)
+            .createSignedUrl(pathOrUrl, 3600);
+          if (error || !data || !data.signedUrl) {
+            console.error('Gagal membuat signed URL:', error ? error.message : 'Kosong');
+            return '';
+          }
+          signedUrlCache.set(pathOrUrl, {
+            url: data.signedUrl,
+            exp: Date.now() + 3300 * 1000
+          });
+          return data.signedUrl;
+        } catch (err) {
+          console.error('resolvePhotoUrl error:', err);
+          return '';
+        }
+      }
+
       function loadRetryQueue() {
         try {
           const raw = window.localStorage.getItem(RETRY_QUEUE_KEY);
@@ -1560,7 +1644,9 @@
           late_out: !!log.lateOut,
           durasi_lembur_jam: durasiJam,
           jam_lembur_dibayar: jamDibayar,
-          catatan: log.note || ''
+          catatan: log.note || '',
+          photo_in_path: isStoragePath(log.photoIn) ? log.photoIn : null,
+          photo_out_path: isStoragePath(log.photoOut) ? log.photoOut : null
         };
       }
 
@@ -1839,8 +1925,16 @@
 
         container.innerHTML = filteredLogs.map(row => {
           const isHol = !!row.hari_libur;
+          const hasIn = !!row.photo_in_path;
+          const hasOut = !!row.photo_out_path;
+          const photoBar = (hasIn || hasOut)
+            ? '<div class="flex items-center gap-2 pt-1.5 border-t border-white/5">' +
+                (hasIn ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_in_path) + '" data-title="Foto Tap In - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-gold transition-colors">Lihat Foto In</button>' : '') +
+                (hasOut ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_out_path) + '" data-title="Foto Tap Out - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-gold transition-colors">Lihat Foto Out</button>' : '') +
+              '</div>'
+            : '';
           return (
-            '<div class="rounded-xl bg-card border ' + (isHol ? 'border-red-500/50' : 'border-white/10') + ' p-3 space-y-1">' +
+            '<div class="rounded-xl bg-card border ' + (isHol ? 'border-red-500/50' : 'border-white/10') + ' p-3 space-y-1.5">' +
               '<div class="flex items-start justify-between gap-2">' +
                 '<div class="min-w-0">' +
                   '<p class="text-xs font-bold ' + (isHol ? 'text-red-400' : 'text-white') + ' truncate">' +
@@ -1854,6 +1948,7 @@
                 '</div>' +
               '</div>' +
               (row.catatan ? '<p class="text-[10px] text-neutral-300 bg-surface rounded-lg px-2 py-1 border border-white/5">' + escapeHtml(row.catatan) + '</p>' : '') +
+              photoBar +
             '</div>'
           );
         }).join('');
@@ -1871,36 +1966,8 @@
           fetchAllOvertimeAdmin(),
           fetchOvertimeSummaryAdmin()
         ]);
-        adminLogsCache = logs;
-        adminSummaryCache = summary;
-        renderAdminPanelContent();
-      }
-
-      function setAdminTab(tab) {
-        if (tab === 'summary' || tab === 'users') {
-          adminActiveTab = tab;
-        } else {
-          adminActiveTab = 'detail';
-        }
-        const bDet = document.getElementById('adminTabDetailBtn');
-        const bSum = document.getElementById('adminTabSummaryBtn');
-        const bUsr = document.getElementById('adminTabUsersBtn');
-        const applyBtn = (el, active) => {
-          if (!el) return;
-          el.classList.toggle('bg-gold', active);
-          el.classList.toggle('text-white', active);
-          el.classList.toggle('font-bold', active);
-          el.classList.toggle('text-neutral-400', !active);
-          el.classList.toggle('font-semibold', !active);
-        };
-        applyBtn(bDet, adminActiveTab === 'detail');
-        applyBtn(bSum, adminActiveTab === 'summary');
-        applyBtn(bUsr, adminActiveTab === 'users');
-
-        if (adminActiveTab === 'users' && !adminUsersCache.length) {
-          loadAdminPanelData();
-          return;
-        }
+        adminLogsCache = logs || [];
+        adminSummaryCache = summary || [];
         renderAdminPanelContent();
       }
 
@@ -1924,9 +1991,9 @@
         modal.classList.remove('flex');
       }
 
-      function exportAdminXlsx() {
-        if (typeof XLSX === 'undefined') {
-          showToast('Library Excel belum termuat. Cek koneksi internet.');
+      async function exportAdminXlsx() {
+        if (typeof XLSX === 'undefined' || typeof JSZip === 'undefined') {
+          showToast('Library Excel/ZIP belum termuat. Cek koneksi internet.');
           return;
         }
 
@@ -1949,137 +2016,192 @@
           return;
         }
 
-        // ---- Sheet 1: Detail Lembur ----
-        const detailHeader = [
-          'Nama', 'ID Karyawan', 'Tanggal', 'Shift', 'Tap In', 'Tap Out',
-          'Hari Libur', 'Early In', 'Late Out',
-          'Durasi Lembur (Jam)', 'Jam Lembur Dibayar', 'Catatan'
-        ];
-        const detailRows = [detailHeader];
-        filteredLogs.forEach(row => {
-          detailRows.push([
-            String(row.nama || '-'),
-            String(row.id_karyawan || ''),
-            String(row.tanggal || ''),
-            String(row.shift || ''),
-            String(row.tap_in || ''),
-            String(row.tap_out || ''),
-            row.hari_libur ? 'Ya' : 'Tidak',
-            row.early_in ? 'Ya' : 'Tidak',
-            row.late_out ? 'Ya' : 'Tidak',
-            Number(row.durasi_lembur_jam) || 0,
-            Number(row.jam_lembur_dibayar) || 0,
-            String(row.catatan || '')
-          ]);
-        });
-
-        const wsDetail = XLSX.utils.aoa_to_sheet(detailRows);
-        const headerStyle = {
-          font: { bold: true, color: { rgb: 'FFFFFF' } },
-          fill: { fgColor: { rgb: '0070D2' } },
-          alignment: { horizontal: 'center', vertical: 'center' }
-        };
-        const redTextStyle = {
-          font: { color: { rgb: 'DC2626' }, bold: false }
-        };
-
-        for (let c = 0; c < detailHeader.length; c++) {
-          const ref = XLSX.utils.encode_cell({ r: 0, c });
-          if (wsDetail[ref]) wsDetail[ref].s = headerStyle;
+        const exportBtn = document.getElementById('adminExportXlsxBtn');
+        const originalBtnHtml = exportBtn ? exportBtn.innerHTML : '';
+        if (exportBtn) {
+          exportBtn.disabled = true;
+          exportBtn.textContent = 'Menyiapkan ZIP...';
         }
 
-        filteredLogs.forEach((row, idx) => {
-          const r = idx + 1;
-          const idRef = XLSX.utils.encode_cell({ r, c: 1 });
-          if (wsDetail[idRef]) {
-            wsDetail[idRef].t = 's';
-            wsDetail[idRef].z = '@';
-          }
-          if (row.hari_libur) {
-            for (let c = 0; c < detailHeader.length; c++) {
-              const ref = XLSX.utils.encode_cell({ r, c });
-              if (wsDetail[ref]) wsDetail[ref].s = Object.assign({}, wsDetail[ref].s || {}, redTextStyle);
-            }
-          }
-        });
-
-        wsDetail['!cols'] = [
-          { wch: 22 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 8 }, { wch: 8 },
-          { wch: 10 }, { wch: 9 }, { wch: 9 }, { wch: 18 }, { wch: 18 }, { wch: 26 }
-        ];
-
-        // ---- Sheet 2: Rekap Karyawan (hitung dari hasil filter agar sinkron) ----
-        const summaryMap = new Map();
-        filteredLogs.forEach(row => {
-          const key = String(row.id_karyawan || row.nama || '-');
-          if (!summaryMap.has(key)) {
-            summaryMap.set(key, {
-              nama: String(row.nama || '-'),
-              id_karyawan: String(row.id_karyawan || ''),
-              total_hari: 0,
-              total_durasi_jam: 0,
-              total_jam_dibayar: 0
-            });
-          }
-          const item = summaryMap.get(key);
-          item.total_hari += 1;
-          item.total_durasi_jam += Number(row.durasi_lembur_jam) || 0;
-          item.total_jam_dibayar += Number(row.jam_lembur_dibayar) || 0;
-        });
-
-        const summaryList = Array.from(summaryMap.values()).sort((a, b) => a.nama.localeCompare(b.nama));
-        const summaryHeader = ['Nama', 'ID Karyawan', 'Total Hari', 'Total Jam Lembur', 'Total Jam Dibayar'];
-        const summaryRows = [summaryHeader];
-        summaryList.forEach(s => {
-          summaryRows.push([
-            s.nama,
-            s.id_karyawan,
-            s.total_hari,
-            Number(s.total_durasi_jam.toFixed(2)),
-            Number(s.total_jam_dibayar.toFixed(2))
-          ]);
-        });
-
-        const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-        for (let c = 0; c < summaryHeader.length; c++) {
-          const ref = XLSX.utils.encode_cell({ r: 0, c });
-          if (wsSummary[ref]) wsSummary[ref].s = headerStyle;
-        }
-        summaryList.forEach((s, idx) => {
-          const idRef = XLSX.utils.encode_cell({ r: idx + 1, c: 1 });
-          if (wsSummary[idRef]) {
-            wsSummary[idRef].t = 's';
-            wsSummary[idRef].z = '@';
-          }
-        });
-        wsSummary['!cols'] = [{ wch: 24 }, { wch: 15 }, { wch: 12 }, { wch: 18 }, { wch: 18 }];
-
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, wsDetail, 'Detail Lembur');
-        XLSX.utils.book_append_sheet(wb, wsSummary, 'Rekap Karyawan');
-
-        const suffix = (startDate || endDate)
-          ? (startDate || 'awal') + '_sd_' + (endDate || 'akhir')
-          : toLocalDateStr(new Date());
-        XLSX.writeFile(wb, 'rekap_lembur_pmc_' + suffix + '.xlsx');
-        showToast('File Excel (.xlsx) berhasil diunduh.');
-      }
-
-      async function pullStateFromCloud() {
-        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return null;
         try {
-          const { data, error } = await supabaseClient
-            .from('pmc_user_data')
-            .select('data')
-            .eq('user_id', currentAuthSession.user.id)
-            .maybeSingle();
-          if (error) {
-            showToast('Gagal memuat data cloud: ' + error.message);
-            return null;
+          const zip = new JSZip();
+          const fotoRoot = zip.folder('foto');
+
+          // ---- Sheet 1: Detail Lembur ----
+          const detailHeader = [
+            'Nama', 'ID Karyawan', 'Tanggal', 'Shift', 'Tap In', 'Tap Out',
+            'Hari Libur', 'Early In', 'Late Out',
+            'Durasi Lembur (Jam)', 'Jam Lembur Dibayar', 'Catatan',
+            'File Foto In', 'File Foto Out'
+          ];
+          const detailRows = [detailHeader];
+
+          for (const row of filteredLogs) {
+            const userFolderName = sanitizeFileSegment(row.id_karyawan || 'NOID') + '_' + sanitizeFileSegment(row.nama || 'User');
+            const shiftPart = sanitizeFileSegment(row.shift || 'Shift');
+            const datePart = String(row.tanggal || '0000-00-00');
+            let photoInRel = '-';
+            let photoOutRel = '-';
+
+            if (row.photo_in_path) {
+              const urlIn = await resolvePhotoUrl(row.photo_in_path);
+              if (urlIn) {
+                try {
+                  const resIn = await fetch(urlIn);
+                  if (resIn.ok) {
+                    const blobIn = await resIn.blob();
+                    const fileIn = datePart + '_' + shiftPart + '_IN.jpg';
+                    fotoRoot.folder(userFolderName).file(fileIn, blobIn);
+                    photoInRel = 'foto/' + userFolderName + '/' + fileIn;
+                  }
+                } catch (err) {}
+              }
+            }
+
+            if (row.photo_out_path) {
+              const urlOut = await resolvePhotoUrl(row.photo_out_path);
+              if (urlOut) {
+                try {
+                  const resOut = await fetch(urlOut);
+                  if (resOut.ok) {
+                    const blobOut = await resOut.blob();
+                    const fileOut = datePart + '_' + shiftPart + '_OUT.jpg';
+                    fotoRoot.folder(userFolderName).file(fileOut, blobOut);
+                    photoOutRel = 'foto/' + userFolderName + '/' + fileOut;
+                  }
+                } catch (err) {}
+              }
+            }
+
+            detailRows.push([
+              String(row.nama || '-'),
+              String(row.id_karyawan || ''),
+              String(row.tanggal || ''),
+              String(row.shift || ''),
+              String(row.tap_in || ''),
+              String(row.tap_out || ''),
+              row.hari_libur ? 'Ya' : 'Tidak',
+              row.early_in ? 'Ya' : 'Tidak',
+              row.late_out ? 'Ya' : 'Tidak',
+              Number(row.durasi_lembur_jam) || 0,
+              Number(row.jam_lembur_dibayar) || 0,
+              String(row.catatan || ''),
+              photoInRel,
+              photoOutRel
+            ]);
           }
-          return (data && data.data) ? data.data : null;
+
+          const wsDetail = XLSX.utils.aoa_to_sheet(detailRows);
+          const headerStyle = {
+            font: { bold: true, color: { rgb: 'FFFFFF' } },
+            fill: { fgColor: { rgb: '0070D2' } },
+            alignment: { horizontal: 'center', vertical: 'center' }
+          };
+          const redTextStyle = {
+            font: { color: { rgb: 'DC2626' }, bold: false }
+          };
+
+          for (let c = 0; c < detailHeader.length; c++) {
+            const ref = XLSX.utils.encode_cell({ r: 0, c });
+            if (wsDetail[ref]) wsDetail[ref].s = headerStyle;
+          }
+
+          filteredLogs.forEach((row, idx) => {
+            const r = idx + 1;
+            const idRef = XLSX.utils.encode_cell({ r, c: 1 });
+            if (wsDetail[idRef]) {
+              wsDetail[idRef].t = 's';
+              wsDetail[idRef].z = '@';
+            }
+            if (row.hari_libur) {
+              for (let c = 0; c < detailHeader.length; c++) {
+                const ref = XLSX.utils.encode_cell({ r, c });
+                if (wsDetail[ref]) wsDetail[ref].s = Object.assign({}, wsDetail[ref].s || {}, redTextStyle);
+              }
+            }
+          });
+
+          wsDetail['!cols'] = [
+            { wch: 22 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 8 }, { wch: 8 },
+            { wch: 10 }, { wch: 9 }, { wch: 9 }, { wch: 18 }, { wch: 18 }, { wch: 26 },
+            { wch: 36 }, { wch: 36 }
+          ];
+
+          // ---- Sheet 2: Rekap Karyawan ----
+          const summaryMap = new Map();
+          filteredLogs.forEach(row => {
+            const key = String(row.id_karyawan || row.nama || '-');
+            if (!summaryMap.has(key)) {
+              summaryMap.set(key, {
+                nama: String(row.nama || '-'),
+                id_karyawan: String(row.id_karyawan || ''),
+                total_hari: 0,
+                total_durasi_jam: 0,
+                total_jam_dibayar: 0
+              });
+            }
+            const item = summaryMap.get(key);
+            item.total_hari += 1;
+            item.total_durasi_jam += Number(row.durasi_lembur_jam) || 0;
+            item.total_jam_dibayar += Number(row.jam_lembur_dibayar) || 0;
+          });
+
+          const summaryList = Array.from(summaryMap.values()).sort((a, b) => a.nama.localeCompare(b.nama));
+          const summaryHeader = ['Nama', 'ID Karyawan', 'Total Hari', 'Total Jam Lembur', 'Total Jam Dibayar'];
+          const summaryRows = [summaryHeader];
+          summaryList.forEach(s => {
+            summaryRows.push([
+              s.nama,
+              s.id_karyawan,
+              s.total_hari,
+              Number(s.total_durasi_jam.toFixed(2)),
+              Number(s.total_jam_dibayar.toFixed(2))
+            ]);
+          });
+
+          const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+          for (let c = 0; c < summaryHeader.length; c++) {
+            const ref = XLSX.utils.encode_cell({ r: 0, c });
+            if (wsSummary[ref]) wsSummary[ref].s = headerStyle;
+          }
+          summaryList.forEach((s, idx) => {
+            const idRef = XLSX.utils.encode_cell({ r: idx + 1, c: 1 });
+            if (wsSummary[idRef]) {
+              wsSummary[idRef].t = 's';
+              wsSummary[idRef].z = '@';
+            }
+          });
+          wsSummary['!cols'] = [{ wch: 24 }, { wch: 15 }, { wch: 12 }, { wch: 18 }, { wch: 18 }];
+
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, wsDetail, 'Detail Lembur');
+          XLSX.utils.book_append_sheet(wb, wsSummary, 'Rekap Karyawan');
+
+          const suffix = (startDate || endDate)
+            ? (startDate || 'awal') + '_sd_' + (endDate || 'akhir')
+            : toLocalDateStr(new Date());
+          const xlsxName = 'rekap_lembur_pmc_' + suffix + '.xlsx';
+          const xlsxArray = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+          zip.file(xlsxName, xlsxArray);
+
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'rekap_lembur_pmc_' + suffix + '.zip';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('File ZIP (Excel + Foto) berhasil diunduh.');
         } catch (err) {
-          return null;
+          console.error('Export ZIP error:', err);
+          showToast('Gagal membuat file ZIP.');
+        } finally {
+          if (exportBtn) {
+            exportBtn.disabled = false;
+            exportBtn.innerHTML = originalBtnHtml;
+          }
         }
       }
 
@@ -2653,10 +2775,9 @@
         const sizeEl = document.getElementById('pendingPhotoSize');
         const badge = document.getElementById('photoAttachedBadge');
         if (!wrap || !img || !badge) return;
-
         if (pendingPhotoDataUrl) {
           img.src = pendingPhotoDataUrl;
-          if (sizeEl) sizeEl.textContent = 'Terkompres otomatis (~' + estimateDataUrlKB(pendingPhotoDataUrl) + ' KB)';
+          if (sizeEl) sizeEl.textContent = 'Terkompres • ~' + estimateDataUrlKB(pendingPhotoDataUrl) + ' KB';
           wrap.classList.remove('hidden');
           wrap.classList.add('flex');
           badge.classList.remove('hidden');
@@ -2668,27 +2789,36 @@
         }
       }
 
-      function executeTapAction() {
+      async function executeTapAction() {
         const isHoliday = document.getElementById('isHolidayToggle').checked;
         const note = document.getElementById('sessionNote').value.trim();
 
         if (!state.activeSession) {
           const shift = getSelectedShift();
+          const nowIso = new Date().toISOString();
+          const photoInRef = pendingPhotoDataUrl
+            ? await uploadProofPhoto('IN', 'active_' + Date.now(), pendingPhotoDataUrl)
+            : null;
           state.activeSession = {
-            tapInIso: new Date().toISOString(),
+            tapInIso: nowIso,
             shift: Object.assign({}, shift),
             isHoliday,
             note,
-            photoIn: pendingPhotoDataUrl || null
+            photoIn: photoInRef
           };
           clearPendingPhoto();
           saveState();
+          if (currentAuthSession && currentAuthSession.user) {
+            clearTimeout(syncTimer);
+            pushStateToCloud();
+          }
           renderHome();
           showToast('Tap In berhasil!');
         } else {
           const tapOutDate = new Date();
           const tapInDate = new Date(state.activeSession.tapInIso);
           const shift = state.activeSession.shift;
+          const logId = 'log_' + Date.now();
           const autoFlags = getAutoOvertimeFlags(state.activeSession.tapInIso, tapOutDate.toISOString(), shift, isHoliday);
           const otMin = calculateOvertimeMinutes(
             state.activeSession.tapInIso,
@@ -2698,8 +2828,15 @@
             { earlyIn: autoFlags.earlyIn, lateOut: autoFlags.lateOut }
           );
 
+          const photoInRef = state.activeSession.photoIn
+            ? await uploadProofPhoto('IN', logId, state.activeSession.photoIn)
+            : null;
+          const photoOutRef = pendingPhotoDataUrl
+            ? await uploadProofPhoto('OUT', logId, pendingPhotoDataUrl)
+            : null;
+
           const newLog = {
-            id: 'log_' + Date.now(),
+            id: logId,
             date: toLocalDateStr(tapInDate),
             shiftId: shift.id,
             shiftName: shift.name,
@@ -2715,8 +2852,8 @@
             break30: autoFlags.break30,
             breakMinutes: autoFlags.breakMinutes,
             overtimeMinutes: otMin,
-            photoIn: state.activeSession.photoIn || null,
-            photoOut: pendingPhotoDataUrl || null
+            photoIn: photoInRef,
+            photoOut: photoOutRef
           };
           state.logs.push(newLog);
 
@@ -2728,6 +2865,10 @@
           document.getElementById('isHolidayToggle').checked = false;
           applyHolidayGoldAccent();
           saveState();
+          if (currentAuthSession && currentAuthSession.user) {
+            clearTimeout(syncTimer);
+            pushStateToCloud();
+          }
           syncInsertOvertime(newLog);
           renderAll();
           showToast(isHoliday ? 'Tap Out! Lembur libur: ' + formatDurationHM(otMin) : 'Absen berhasil disimpan ke Riwayat.');
@@ -3000,9 +3141,12 @@
           document.getElementById('activeTapInTime').textContent = formatTimeHHMM(state.activeSession.tapInIso);
           document.getElementById('activeShiftTag').textContent = state.activeSession.shift.name + ' (' + state.activeSession.shift.start + '–' + state.activeSession.shift.end + ')';
           if (state.activeSession.photoIn) {
-            activePhotoImg.src = state.activeSession.photoIn;
+            activePhotoImg.src = '';
             activePhotoWrap.classList.remove('hidden');
             activePhotoWrap.classList.add('flex');
+            resolvePhotoUrl(state.activeSession.photoIn).then(url => {
+              if (url && activePhotoImg) activePhotoImg.src = url;
+            });
           } else {
             activePhotoImg.src = '';
             activePhotoWrap.classList.add('hidden');
@@ -3643,18 +3787,53 @@
           if (e.target.id === 'adminPanelModal') closeAdminPanelModal();
         });
         document.getElementById('adminRefreshBtn').addEventListener('click', loadAdminPanelData);
-        document.getElementById('adminExportXlsxBtn').addEventListener('click', exportAdminXlsx);
         document.getElementById('adminSearchInput').addEventListener('input', renderAdminPanelContent);
         document.getElementById('adminStartDate').addEventListener('change', renderAdminPanelContent);
         document.getElementById('adminEndDate').addEventListener('change', renderAdminPanelContent);
+        document.getElementById('adminExportXlsxBtn').addEventListener('click', exportAdminXlsx);
+
+        const setAdminTab = (tab) => {
+          adminActiveTab = tab;
+          const map = {
+            detail: document.getElementById('adminTabDetailBtn'),
+            summary: document.getElementById('adminTabSummaryBtn'),
+            users: document.getElementById('adminTabUsersBtn')
+          };
+          Object.keys(map).forEach(k => {
+            const el = map[k];
+            if (!el) return;
+            const active = k === tab;
+            el.classList.toggle('bg-gold', active);
+            el.classList.toggle('text-white', active);
+            el.classList.toggle('font-bold', active);
+            el.classList.toggle('text-neutral-400', !active);
+            el.classList.toggle('font-semibold', !active);
+          });
+          if (tab === 'users' && !adminUsersCache.length) {
+            loadAdminPanelData();
+          } else {
+            renderAdminPanelContent();
+          }
+        };
         document.getElementById('adminTabDetailBtn').addEventListener('click', () => setAdminTab('detail'));
         document.getElementById('adminTabSummaryBtn').addEventListener('click', () => setAdminTab('summary'));
         document.getElementById('adminTabUsersBtn').addEventListener('click', () => setAdminTab('users'));
 
-        document.getElementById('adminPanelContent').addEventListener('click', (e) => {
+        document.getElementById('adminPanelContent').addEventListener('click', async (e) => {
           const btn = e.target.closest('button[data-admin-action]');
           if (!btn) return;
           const action = btn.getAttribute('data-admin-action');
+          if (action === 'view-photo') {
+            const p = btn.getAttribute('data-path');
+            const title = btn.getAttribute('data-title') || 'Foto Bukti';
+            const url = await resolvePhotoUrl(p);
+            if (!url) {
+              showToast('Gagal memuat foto dari server.');
+              return;
+            }
+            openPhotoPreview(url, title, false);
+            return;
+          }
           const userId = btn.getAttribute('data-user-id');
           const label = btn.getAttribute('data-user-label') || userId;
           if (action === 'reset-pw') {
@@ -3668,7 +3847,7 @@
                   await callAdminUsersFunction({ action: 'delete_user', user_id: userId });
                   adminUsersCache = adminUsersCache.filter(u => u.id !== userId);
                   renderAdminPanelContent();
-                  showToast('Akun "' + label + '" berhasil dihapus.');
+                  showToast('Akun berhasil dihapus.');
                 } catch (err) {
                   showToast(err.message || 'Gagal menghapus akun.');
                 }
@@ -3676,6 +3855,17 @@
               'Hapus',
               'Batal'
             );
+          }
+        });
+
+        document.getElementById('activeSessionPhotoBtn').addEventListener('click', async () => {
+          if (state.activeSession && state.activeSession.photoIn) {
+            const url = await resolvePhotoUrl(state.activeSession.photoIn);
+            if (!url) {
+              showToast('Gagal memuat foto Tap In.');
+              return;
+            }
+            openPhotoPreview(url, 'Foto Tap In (' + formatTimeHHMM(state.activeSession.tapInIso) + ')', false);
           }
         });
 
@@ -4181,16 +4371,22 @@
             syncInsertOvertime(newLog);
             closeManualModal();
             renderAll();
-            showToast('Lembur manual ditambahkan.');
+            showToast('Riwayat lembur ditambahkan.');
           }
         });
 
-        document.getElementById('historyList').addEventListener('click', (e) => {
+        document.getElementById('historyList').addEventListener('click', async (e) => {
           const btn = e.target.closest('button[data-action]');
           if (!btn) return;
           const action = btn.getAttribute('data-action');
           if (action === 'view-photo') {
-            openPhotoPreview(btn.getAttribute('data-src'), btn.getAttribute('data-title'), false);
+            const rawSrc = btn.getAttribute('data-src');
+            const url = await resolvePhotoUrl(rawSrc);
+            if (!url) {
+              showToast('Gagal memuat foto.');
+              return;
+            }
+            openPhotoPreview(url, btn.getAttribute('data-title'), false);
             return;
           }
           const id = btn.getAttribute('data-id');
