@@ -1945,8 +1945,8 @@
           const hasOut = !!row.photo_out_path;
           const photoBar = (hasIn || hasOut)
             ? '<div class="flex items-center gap-2 pt-1.5 border-t border-white/5">' +
-                (hasIn ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_in_path) + '" data-title="Foto Tap In - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-gold transition-colors">Lihat Foto In</button>' : '') +
-                (hasOut ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_out_path) + '" data-title="Foto Tap Out - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold text-[10px] font-semibold text-gold transition-colors">Lihat Foto Out</button>' : '') +
+                (hasIn ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_in_path) + '" data-title="Foto In - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold transition-colors"><img data-admin-thumb-path="' + escapeHtml(row.photo_in_path) + '" src="" alt="Foto In" class="w-6 h-6 rounded object-cover hidden"><span class="text-[10px] text-neutral-300 font-medium">Foto In</span></button>' : '') +
+                (hasOut ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_out_path) + '" data-title="Foto Out - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold transition-colors"><img data-admin-thumb-path="' + escapeHtml(row.photo_out_path) + '" src="" alt="Foto Out" class="w-6 h-6 rounded object-cover hidden"><span class="text-[10px] text-neutral-300 font-medium">Foto Out</span></button>' : '') +
               '</div>'
             : '';
           return (
@@ -1968,6 +1968,17 @@
             '</div>'
           );
         }).join('');
+
+        container.querySelectorAll('img[data-admin-thumb-path]').forEach(img => {
+          const path = img.getAttribute('data-admin-thumb-path');
+          if (!path) return;
+          resolvePhotoUrl(path).then(url => {
+            if (url) {
+              img.src = url;
+              img.classList.remove('hidden');
+            }
+          });
+        });
       }
 
       async function loadAdminPanelData() {
