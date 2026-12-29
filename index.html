@@ -1693,7 +1693,7 @@
           if (error) {
             console.error('Update overtime_logs gagal:', error.message);
             enqueueOvertimeRetry('update', { localId: log.id, supabaseId: log.supabaseId });
-            showToast('Gagal update database lembur, akan dicoba ulang otomatis.');
+            showToast('Gagal perbarui database lembur, akan dicoba ulang otomatis.');
           }
         } catch (err) {
           console.error('Update overtime_logs error:', err);
@@ -1702,22 +1702,42 @@
         }
       }
 
-      async function syncDeleteOvertime(supabaseRowId, localId) {
-        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user || !supabaseRowId) return;
+      async function syncDeleteOvertime(supabaseRowId, localId, fallbackLog) {
+        if (!supabaseClient || !currentAuthSession || !currentAuthSession.user) return;
         try {
-          const { error } = await supabaseClient
-            .from('overtime_logs')
-            .delete()
-            .eq('id', supabaseRowId)
-            .eq('user_id', currentAuthSession.user.id);
+          let error = null;
+          if (supabaseRowId) {
+            const res = await supabaseClient
+              .from('overtime_logs')
+              .delete()
+              .eq('id', supabaseRowId)
+              .eq('user_id', currentAuthSession.user.id);
+            error = res.error;
+          } else if (fallbackLog && fallbackLog.date && fallbackLog.tapInIso && fallbackLog.tapOutIso) {
+            // Fallback untuk log lama / lintas perangkat yang belum punya supabaseId
+            const res = await supabaseClient
+              .from('overtime_logs')
+              .delete()
+              .eq('user_id', currentAuthSession.user.id)
+              .eq('tanggal', fallbackLog.date)
+              .eq('tap_in', formatTimeHHMM(fallbackLog.tapInIso))
+              .eq('tap_out', formatTimeHHMM(fallbackLog.tapOutIso));
+            error = res.error;
+          } else {
+            return;
+          }
           if (error) {
             console.error('Delete overtime_logs gagal:', error.message);
-            enqueueOvertimeRetry('delete', { supabaseId: supabaseRowId, localId: localId || null });
+            if (supabaseRowId) {
+              enqueueOvertimeRetry('delete', { supabaseId: supabaseRowId, localId: localId || null });
+            }
             showToast('Gagal hapus dari database lembur, akan dicoba ulang otomatis.');
           }
         } catch (err) {
           console.error('Delete overtime_logs error:', err);
-          enqueueOvertimeRetry('delete', { supabaseId: supabaseRowId, localId: localId || null });
+          if (supabaseRowId) {
+            enqueueOvertimeRetry('delete', { supabaseId: supabaseRowId, localId: localId || null });
+          }
           showToast('Koneksi gagal, penghapusan masuk antrean kirim ulang.');
         }
       }
@@ -4438,7 +4458,7 @@
               const targetSupabaseId = target && target.supabaseId ? target.supabaseId : null;
               state.logs = state.logs.filter(l => l.id !== id);
               saveState();
-              if (targetSupabaseId) syncDeleteOvertime(targetSupabaseId, id);
+              syncDeleteOvertime(targetSupabaseId, id, target);
               renderAll();
               showToast('Riwayat dihapus.');
             });
