@@ -4609,12 +4609,12 @@
             showToast('Tidak ada data di periode ini.');
             return;
           }
-          const header = ['ID Karyawan', 'Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Hari Libur', 'Early In', 'Late Out', 'Istirahat (Menit)', 'Durasi Lembur (Menit)', 'Upah Lembur (Rp)', 'Catatan'];
+          const userMeta = (currentAuthSession && currentAuthSession.user && currentAuthSession.user.user_metadata) || {};
+          const userName = userMeta.full_name || userMeta.name || state.employeeId || '';
+          const header = ['Nama', 'ID Karyawan', 'Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Lembur Hari Libur', 'Early In (Lembur di Awal)', 'Late Out (Lembur di Akhir)', 'Catatan'];
           const rows = logs.map(l => {
-            const eff = getEffectiveOvertimeMinutes(l);
-            const brk = getLogBreakMinutes(l);
-            const pay = calculateOvertimePay(eff, !!l.isHoliday);
             return [
+              '"' + String(userName).replace(/"/g, '""') + '"',
               '"' + (state.employeeId || '').replace(/"/g, '""') + '"',
               l.date,
               '"' + (l.shiftName || '').replace(/"/g, '""') + '"',
@@ -4623,9 +4623,6 @@
               l.isHoliday ? 'Ya' : 'Tidak',
               l.earlyIn ? 'Ya' : 'Tidak',
               l.lateOut ? 'Ya' : 'Tidak',
-              brk,
-              eff,
-              pay,
               '"' + (l.note || '').replace(/"/g, '""') + '"'
             ].join(',');
           });
