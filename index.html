@@ -4604,7 +4604,7 @@
 
         document.getElementById('exportCsvBtn').addEventListener('click', () => {
           const range = getCutoffRange(historyPeriodOffset);
-          const logs = getLogsInRange(range);
+          const logs = getLogsInRange(range).slice().sort((a, b) => new Date(a.tapInIso) - new Date(b.tapInIso));
           if (!logs.length) {
             showToast('Tidak ada data di periode ini.');
             return;
