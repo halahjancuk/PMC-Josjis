@@ -4611,8 +4611,12 @@
           }
           const userMeta = (currentAuthSession && currentAuthSession.user && currentAuthSession.user.user_metadata) || {};
           const userName = userMeta.full_name || userMeta.name || state.employeeId || '';
-          const header = ['Nama', 'ID Karyawan', 'Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Lembur Hari Libur', 'Early In (Lembur di Awal)', 'Late Out (Lembur di Akhir)', 'Catatan'];
+          const header = ['Nama', 'ID Karyawan', 'Tanggal', 'Shift', 'Tap In', 'Tap Out', 'Total Jam Lembur', 'Lembur Hari Libur', 'Early In (Lembur di Awal)', 'Late Out (Lembur di Akhir)', 'Catatan'];
+          let totalJamLembur = 0;
           const rows = logs.map(l => {
+            const effMin = getEffectiveOvertimeMinutes(l);
+            const jamLembur = effMin / 60;
+            totalJamLembur += jamLembur;
             return [
               '"' + String(userName).replace(/"/g, '""') + '"',
               '"' + (state.employeeId || '').replace(/"/g, '""') + '"',
@@ -4620,12 +4624,27 @@
               '"' + (l.shiftName || '').replace(/"/g, '""') + '"',
               formatTimeHHMM(l.tapInIso),
               formatTimeHHMM(l.tapOutIso),
+              formatDecimalID(jamLembur),
               l.isHoliday ? 'Ya' : 'Tidak',
               l.earlyIn ? 'Ya' : 'Tidak',
               l.lateOut ? 'Ya' : 'Tidak',
               '"' + (l.note || '').replace(/"/g, '""') + '"'
             ].join(',');
           });
+          // Baris total selalu berada di paling bawah mengikuti jumlah data saat diekspor
+          rows.push([
+            '"TOTAL"',
+            '',
+            '',
+            '',
+            '',
+            '',
+            formatDecimalID(totalJamLembur),
+            '',
+            '',
+            '',
+            ''
+          ].join(','));
           const csv = [header.join(',')].concat(rows).join('\n');
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
           const url = URL.createObjectURL(blob);
