@@ -1069,7 +1069,7 @@
   </div>
 
   <!-- ==================== MODAL KONFIRMASI ==================== -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+  <div id="confirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-2xl bg-surface border border-white/10 p-5 shadow-2xl space-y-4">
       <div class="space-y-1.5">
         <h3 id="confirmTitle" class="text-base font-bold text-white">Konfirmasi</h3>
@@ -1111,6 +1111,9 @@
       </div>
       <div id="photoZoomViewport" class="w-full h-[70vh] rounded-2xl border border-white/15 bg-black">
         <img id="photoPreviewFullImg" src="" alt="Preview Foto Bukti" class="max-w-full max-h-full object-contain">
+        <button id="photoPrevBtn" type="button" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white text-lg font-bold flex items-center justify-center border border-white/20 z-10" aria-label="Foto Sebelumnya">&lsaquo;</button>
+        <button id="photoNextBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white text-lg font-bold flex items-center justify-center border border-white/20 z-10" aria-label="Foto Berikutnya">&rsaquo;</button>
+        <span id="photoSlideIndicator" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/65 border border-white/15 text-[10px] font-semibold text-white z-10">1 / 2</span>
       </div>
       <div id="photoPreviewConfirmActions" class="hidden w-full flex gap-2.5 pt-1">
         <button id="cancelPhotoConfirmBtn" type="button" class="flex-1 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/15 transition-colors">Batal</button>
@@ -1170,7 +1173,7 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
           </svg>
-          <span>Download ZIP (Excel + Foto per User)</span>
+          <span>Unduh Data</span>
         </button>
       </div>
     </div>
@@ -1252,7 +1255,7 @@
       let currentTab = 'home';
       let pendingTargetTab = null;
 
-      // Photo Zoom & Pan State
+      // Photo Zoom, Pan & Gallery Swipe State
       let photoZoomScale = 1;
       let photoPanX = 0;
       let photoPanY = 0;
@@ -1262,6 +1265,10 @@
       let pinchStartDist = 0;
       let pinchStartScale = 1;
       let lastTapTime = 0;
+      let photoGalleryItems = [];
+      let photoGalleryIndex = 0;
+      let swipeStartX = 0;
+      let swipeStartY = 0;
 
       function getDefaultState() {
         return {
@@ -1963,14 +1970,17 @@
           const isHol = !!row.hari_libur;
           const hasIn = !!row.photo_in_path;
           const hasOut = !!row.photo_out_path;
-          const photoBar = (hasIn || hasOut)
-            ? '<div class="flex items-center gap-2 pt-1.5 border-t border-white/5">' +
-                (hasIn ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_in_path) + '" data-title="Foto In - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold transition-colors"><img data-admin-thumb-path="' + escapeHtml(row.photo_in_path) + '" src="" alt="Foto In" class="w-6 h-6 rounded object-cover hidden"><span class="text-[10px] text-neutral-300 font-medium">Foto In</span></button>' : '') +
-                (hasOut ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_out_path) + '" data-title="Foto Out - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold transition-colors"><img data-admin-thumb-path="' + escapeHtml(row.photo_out_path) + '" src="" alt="Foto Out" class="w-6 h-6 rounded object-cover hidden"><span class="text-[10px] text-neutral-300 font-medium">Foto Out</span></button>' : '') +
-              '</div>'
+          const photoButtons =
+            (hasIn ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_in_path) + '" data-title="Foto In - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold transition-colors"><img data-admin-thumb-path="' + escapeHtml(row.photo_in_path) + '" src="" alt="Foto In" class="w-6 h-6 rounded object-cover hidden"><span class="text-[10px] text-neutral-300 font-medium">Foto In</span></button>' : '') +
+            (hasOut ? '<button type="button" data-admin-action="view-photo" data-path="' + escapeHtml(row.photo_out_path) + '" data-title="Foto Out - ' + escapeHtml(row.nama || '-') + ' (' + escapeHtml(row.tanggal || '-') + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface border border-white/10 hover:border-gold transition-colors"><img data-admin-thumb-path="' + escapeHtml(row.photo_out_path) + '" src="" alt="Foto Out" class="w-6 h-6 rounded object-cover hidden"><span class="text-[10px] text-neutral-300 font-medium">Foto Out</span></button>' : '');
+          const footerBar = (hasIn || hasOut)
+            ? '<div class="flex items-center gap-2 pt-1.5 border-t border-white/5">' + photoButtons + '</div>'
             : '';
           return (
-            '<div class="rounded-xl bg-card border ' + (isHol ? 'border-red-500/50' : 'border-white/10') + ' p-3 space-y-1.5">' +
+            '<div class="relative rounded-xl bg-card border ' + (isHol ? 'border-red-500/50' : 'border-white/10') + ' p-3 space-y-1.5">' +
+              '<button type="button" data-admin-action="delete-log" data-log-id="' + escapeHtml(row.id) + '" data-log-label="' + escapeHtml((row.nama || '-') + ' (' + (row.tanggal || '-') + ')') + '" class="w-5 h-5 rounded-full bg-surface border border-white/10 text-neutral-400 hover:text-red-400 hover:border-red-500/40 flex items-center justify-center absolute -top-2 -right-2 shadow-md z-10 transition-colors" title="Hapus Data Lembur" aria-label="Hapus Data Lembur">' +
+                '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>' +
+              '</button>' +
               '<div class="flex items-start justify-between gap-2">' +
                 '<div class="min-w-0">' +
                   '<p class="text-xs font-bold ' + (isHol ? 'text-red-400' : 'text-white') + ' truncate">' +
@@ -1984,7 +1994,7 @@
                 '</div>' +
               '</div>' +
               (row.catatan ? '<p class="text-[10px] text-neutral-300 bg-surface rounded-lg px-2 py-1 border border-white/5">' + escapeHtml(row.catatan) + '</p>' : '') +
-              photoBar +
+              footerBar +
             '</div>'
           );
         }).join('');
@@ -2705,9 +2715,6 @@
         if (isNaN(tapIn.getTime()) || isNaN(tapOut.getTime()) || tapOut <= tapIn) return 0;
 
         if (isHoliday) {
-          // Weekend / Hari Libur:
-          // Tap In dibulatkan ke ATAS ke kelipatan 1 jam (mis. 07:22 -> 08:00)
-          // Tap Out dibulatkan ke BAWAH ke kelipatan 1 jam (mis. 20:48 -> 20:00)
           const roundedIn = new Date(tapIn.getTime());
           if (roundedIn.getMinutes() > 0 || roundedIn.getSeconds() > 0 || roundedIn.getMilliseconds() > 0) {
             roundedIn.setHours(roundedIn.getHours() + 1, 0, 0, 0);
@@ -2936,13 +2943,52 @@
         e.target.value = '';
       }
 
-      function openPhotoPreview(src, title, confirmMode) {
+      function updatePhotoGalleryNav() {
+        const prevBtn = document.getElementById('photoPrevBtn');
+        const nextBtn = document.getElementById('photoNextBtn');
+        const indicator = document.getElementById('photoSlideIndicator');
+        const hasMultiple = photoGalleryItems.length > 1;
+        if (prevBtn) prevBtn.classList.toggle('hidden', !hasMultiple || photoGalleryIndex <= 0);
+        if (nextBtn) nextBtn.classList.toggle('hidden', !hasMultiple || photoGalleryIndex >= photoGalleryItems.length - 1);
+        if (indicator) {
+          indicator.classList.toggle('hidden', !hasMultiple);
+          if (hasMultiple) {
+            indicator.textContent = (photoGalleryIndex + 1) + ' / ' + photoGalleryItems.length;
+          }
+        }
+      }
+
+      function showPhotoGalleryItem(index) {
+        if (!photoGalleryItems.length) return;
+        const clamped = Math.max(0, Math.min(photoGalleryItems.length - 1, index));
+        if (clamped === photoGalleryIndex) return;
+        photoGalleryIndex = clamped;
+        const item = photoGalleryItems[photoGalleryIndex];
+        resetPhotoZoom();
+        document.getElementById('photoPreviewFullImg').src = item.src;
+        document.getElementById('photoPreviewTitle').textContent = item.title || 'Foto Bukti';
+        updatePhotoGalleryNav();
+      }
+
+      function openPhotoPreview(src, title, confirmMode, galleryItems, startIndex) {
         const modal = document.getElementById('photoPreviewModal');
         const actions = document.getElementById('photoPreviewConfirmActions');
         const okBtn = document.getElementById('okPhotoConfirmBtn');
-        resetPhotoZoom();
-        document.getElementById('photoPreviewFullImg').src = src;
-        document.getElementById('photoPreviewTitle').textContent = title || 'Foto Bukti';
+        if (Array.isArray(galleryItems) && galleryItems.length > 0) {
+          photoGalleryItems = galleryItems;
+          photoGalleryIndex = Math.max(0, Math.min(galleryItems.length - 1, Number(startIndex) || 0));
+          const activeItem = photoGalleryItems[photoGalleryIndex];
+          resetPhotoZoom();
+          document.getElementById('photoPreviewFullImg').src = activeItem.src;
+          document.getElementById('photoPreviewTitle').textContent = activeItem.title || 'Foto Bukti';
+        } else {
+          photoGalleryItems = src ? [{ src, title: title || 'Foto Bukti' }] : [];
+          photoGalleryIndex = 0;
+          resetPhotoZoom();
+          document.getElementById('photoPreviewFullImg').src = src;
+          document.getElementById('photoPreviewTitle').textContent = title || 'Foto Bukti';
+        }
+        updatePhotoGalleryNav();
         if (confirmMode) {
           actions.classList.remove('hidden');
           okBtn.textContent = state.activeSession ? 'Gunakan & Tap Out' : 'Gunakan & Tap In';
@@ -2968,6 +3014,9 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         if (actions) actions.classList.add('hidden');
+        photoGalleryItems = [];
+        photoGalleryIndex = 0;
+        updatePhotoGalleryNav();
         resetPhotoZoom();
         document.getElementById('photoPreviewFullImg').src = '';
         if (!keepPending && pendingPhotoDataUrl) {
@@ -3349,13 +3398,13 @@
             photosHtml = '<div class="flex items-center gap-2 pt-2 border-t border-white/5">';
             if (log.photoIn) {
               photosHtml +=
-                '<button type="button" data-action="view-photo" data-src="' + log.photoIn + '" data-title="Foto Tap In (' + inTime + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-card border border-white/10 hover:border-gold transition-colors">' +
+                '<button type="button" data-action="view-photo" data-id="' + log.id + '" data-kind="in" data-src="' + log.photoIn + '" data-title="Foto Tap In (' + inTime + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-card border border-white/10 hover:border-gold transition-colors">' +
                 '<img src="' + log.photoIn + '" alt="Tap In" class="w-6 h-6 rounded object-cover">' +
                 '<span class="text-[10px] text-neutral-300 font-medium">In</span></button>';
             }
             if (log.photoOut) {
               photosHtml +=
-                '<button type="button" data-action="view-photo" data-src="' + log.photoOut + '" data-title="Foto Tap Out (' + outTime + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-card border border-white/10 hover:border-gold transition-colors">' +
+                '<button type="button" data-action="view-photo" data-id="' + log.id + '" data-kind="out" data-src="' + log.photoOut + '" data-title="Foto Tap Out (' + outTime + ')" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-card border border-white/10 hover:border-gold transition-colors">' +
                 '<img src="' + log.photoOut + '" alt="Tap Out" class="w-6 h-6 rounded object-cover">' +
                 '<span class="text-[10px] text-neutral-300 font-medium">Out</span></button>';
             }
@@ -3881,6 +3930,32 @@
             openPhotoPreview(url, title, false);
             return;
           }
+          if (action === 'delete-log') {
+            const logId = btn.getAttribute('data-log-id');
+            const logLabel = btn.getAttribute('data-log-label') || 'riwayat ini';
+            if (!logId) return;
+            openConfirm(
+              'Hapus Data Lembur',
+              'Yakin ingin menghapus data lembur ' + logLabel + ' dari database?',
+              async () => {
+                if (!supabaseClient) return;
+                const { error } = await supabaseClient
+                  .from('overtime_logs')
+                  .delete()
+                  .eq('id', logId);
+                if (error) {
+                  showToast('Gagal menghapus: ' + error.message);
+                  return;
+                }
+                adminLogsCache = adminLogsCache.filter(r => String(r.id) !== String(logId));
+                renderAdminPanelContent();
+                showToast('Data lembur berhasil dihapus.');
+              },
+              'Hapus',
+              'Batal'
+            );
+            return;
+          }
           const userId = btn.getAttribute('data-user-id');
           const label = btn.getAttribute('data-user-label') || userId;
           if (action === 'reset-pw') {
@@ -4164,6 +4239,14 @@
 
         document.getElementById('zoomInPhotoBtn').addEventListener('click', () => setPhotoZoom(photoZoomScale + 0.5));
         document.getElementById('zoomOutPhotoBtn').addEventListener('click', () => setPhotoZoom(photoZoomScale - 0.5));
+        document.getElementById('photoPrevBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          showPhotoGalleryItem(photoGalleryIndex - 1);
+        });
+        document.getElementById('photoNextBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          showPhotoGalleryItem(photoGalleryIndex + 1);
+        });
         document.getElementById('closePhotoPreviewBtn').addEventListener('click', () => closePhotoPreview(false));
         document.getElementById('cancelPhotoConfirmBtn').addEventListener('click', () => closePhotoPreview(false));
         document.getElementById('okPhotoConfirmBtn').addEventListener('click', () => {
@@ -4188,6 +4271,8 @@
             pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
             pinchStartScale = photoZoomScale;
           } else if (e.touches.length === 1) {
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
             const now = Date.now();
             if (now - lastTapTime < 280) {
               e.preventDefault();
@@ -4220,7 +4305,16 @@
 
         zoomViewport.addEventListener('touchend', (e) => {
           if (e.touches.length < 2) pinchStartDist = 0;
-          if (e.touches.length === 0) isDraggingPhoto = false;
+          if (e.touches.length === 0) {
+            if (!isDraggingPhoto && photoZoomScale <= 1 && photoGalleryItems.length > 1 && e.changedTouches && e.changedTouches[0]) {
+              const dx = e.changedTouches[0].clientX - swipeStartX;
+              const dy = e.changedTouches[0].clientY - swipeStartY;
+              if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                showPhotoGalleryItem(photoGalleryIndex + (dx < 0 ? 1 : -1));
+              }
+            }
+            isDraggingPhoto = false;
+          }
           applyPhotoTransform();
         });
 
@@ -4427,6 +4521,28 @@
           if (!btn) return;
           const action = btn.getAttribute('data-action');
           if (action === 'view-photo') {
+            const logId = btn.getAttribute('data-id');
+            const kind = btn.getAttribute('data-kind');
+            const log = logId ? state.logs.find(l => l.id === logId) : null;
+            if (log && (log.photoIn || log.photoOut)) {
+              const items = [];
+              const dateLabel = log.date ? formatShortDateID(log.date) : '';
+              if (log.photoIn) {
+                const urlIn = await resolvePhotoUrl(log.photoIn);
+                if (urlIn) items.push({ src: urlIn, title: 'Foto Tap In • ' + (dateLabel ? dateLabel + ' ' : '') + '(' + formatTimeHHMM(log.tapInIso) + ')', kind: 'in' });
+              }
+              if (log.photoOut) {
+                const urlOut = await resolvePhotoUrl(log.photoOut);
+                if (urlOut) items.push({ src: urlOut, title: 'Foto Tap Out • ' + (dateLabel ? dateLabel + ' ' : '') + '(' + formatTimeHHMM(log.tapOutIso) + ')', kind: 'out' });
+              }
+              if (!items.length) {
+                showToast('Gagal memuat foto.');
+                return;
+              }
+              const startIdx = Math.max(0, items.findIndex(it => it.kind === kind));
+              openPhotoPreview(items[startIdx].src, items[startIdx].title, false, items, startIdx);
+              return;
+            }
             const rawSrc = btn.getAttribute('data-src');
             const url = await resolvePhotoUrl(rawSrc);
             if (!url) {
